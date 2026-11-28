@@ -928,7 +928,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
 ```
 
 Ready to use immediately — **no second step, no "Install environment", no install-guide modal**.
-The main package is only **~353KB** (the plugin's own code plus the launcher); everything else is dependencies:
+The main package is only **~356KB** (the plugin's own code plus the launcher); everything else is dependencies:
 
 - **the VS Code tree** (`lib/vscode` 205.9MB + `out/browser` + `src/browser`) is a **platform-independent package**
   `@jinsiyu/dshcs-vscode-server@<code-server version>` declared in the plugin's `dependencies`; it runs from
@@ -990,7 +990,7 @@ The main package is only **~353KB** (the plugin's own code plus the launcher); e
      tree ships neither, and code that builds dependency paths explicitly (e.g. the bundled TypeScript extension looking
      for `<ext>/../node_modules/typescript/lib/tsserver.js`) otherwise reports
      "VS Code's tsserver was deleted by another application…" (measured with 1.136.1).
-> **Size note**: the plugin tarball is **~353KB**; `@jinsiyu/dshcs-vscode-server` is **~70MB** (~206MB unpacked);
+> **Size note**: the plugin tarball is **~356KB**; `@jinsiyu/dshcs-vscode-server` is **~70MB** (~206MB unpacked);
 > the 16 native packages add ~250MB. A full install downloads roughly 333MB. Neither `vendor/` nor `repack/` is committed to git (see `.gitignore`).
 
 > **Upgrading from ≤ 0.1.43**: the tree package used to be `@jinsiyu/dshcs-code-server` (the full code-server tree with
