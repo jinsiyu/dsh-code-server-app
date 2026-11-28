@@ -536,7 +536,7 @@ data call changes; the caller stays as it is).
   committed hand-written source: there is no build step anywhere on that chain).
 
 > Verified locally (BM: Windows 11 ARM64): the whole tree/dependency chain hangs directly off the plugin's
-> dependency table — the tree package `@jinsiyu/dshcs-vscode-server` (currently 4.145.2, a ~54 MB tarball),
+> dependency table — the tree package `@jinsiyu/dshcs-vscode-server` (currently 4.146.0, a ~70 MB tarball),
 > the pure-JS inner dependencies plus the 6 platform-independent repacks in `dependencies`, and the 8
 > platform-specific repacks (win32-arm64 / win32-x64) in `optionalDependencies` with their own os/cpu gates;
 > the original names are restored by junctions created at runtime (`lib/native.js`)
@@ -549,7 +549,7 @@ data call changes; the caller stays as it is).
 cd C:\Users\User\Desktop\dsh-code-server-app
 pnpm install             # one dev dependency left (@deepseek-ai/schemastery); allowBuilds is explicit → no postinstall runs
 pnpm run vendor:check    # optional: show the bundled tree version vs the latest code-server release
-pnpm run vendor:vscode                            # ① produce vendor/vscode (the trimmed VS Code tree, ~186MB)
+pnpm run vendor:vscode                            # ① produce vendor/vscode (the trimmed VS Code tree, ~206MB)
 pnpm run repack:build -- --target win32-arm64,win32-x64 --pack   # ② one script builds every sub-package
 pnpm run publish:repacks                         # ③ publish every @jinsiyu/* sub-package (default dist-tag: next)
 pnpm pack                                        # ④ → dsh-code-server-app-<version>.tgz
@@ -584,10 +584,11 @@ pnpm run promote -- <version>
 | Goal | Command |
 |---|---|
 | **Build from the latest upstream release** | `pnpm run vendor:latest` (= `--force`): pulls `code-server@latest`'s tree into `vendor/vscode`; afterwards you **must** re-run `repack:build` and republish every sub-package |
-| **Pin a version** | `pnpm run vendor:vscode -- --version 4.145.2` |
+| **Pin a version** | `pnpm run vendor:vscode -- --version 4.146.0` |
 | **Snapshot from an existing tree** | `pnpm run vendor:vscode -- --from <code-server dir>` (seconds) |
-| **Rebuild every sub-package** | `pnpm run repack:build -- --target win32-arm64,win32-x64 --pack` (without `--from` it npm-installs and compiles the source tree itself — slow) |
+| **Rebuild every sub-package** | `pnpm run repack:build -- --target win32-arm64,win32-x64 --pack` (without `--from` it unpacks and compiles the source tree itself — slow (from 4.146.0 the tree ships a `pnpm-lock.yaml` and the generator installs from that lock; older trees ship `npm-shrinkwrap.json` and take the npm branch)) |
 | **Rebuild only the tree + dependency table** | `node scripts/vendor-repacks.mjs --reuse --target win32-arm64,win32-x64 --pack` (reuses the natives already in `repack/build`; also rewrites `lib/vendored.json` and the plugin dependency table) |
+| **Recompute only the dependency tables** | `node scripts/vendor-repacks.mjs --tables-only` (for machines whose toolchain cannot build the natives: it only rewrites `lib/vendored.json` and the plugin dependency table, leaving the tree package and the hard gate to the `repacks.yml` legs; that is how the 4.146.0 round shipped its tables from Windows) |
 | **Publish sub-packages** | `pnpm run publish:repacks` (`--dry-run` to preview; `--only <substr>` to filter; `--otp <code>` / `--limit N` for 2FA) |
 | **Publish the plugin itself** | `pnpm run publish:plugin` (publishes the exact tarball that was verified; no re-packing; default dist-tag `next`) |
 | **Promote `latest`** | `pnpm run promote -- <version>` (only after the user restarted and confirmed; `--dry-run` shows the current tags first) |
@@ -612,7 +613,7 @@ pnpm run watch:upstream                    # same, but first goes through pnpm's
 node scripts/watch-upstream.mjs --json     # machine readable (what a DSH in-session reminder parses); human output goes to stderr
 node scripts/watch-upstream.mjs --no-notify # report only, no notification (regressions / unattended)
 node scripts/watch-upstream.mjs --fixture f.json # use a local JSON file as the registry response (offline)
-node scripts/watch-upstream.mjs --local 4.145.2  # override the local baseline for a dry run (does not read vendor/)
+node scripts/watch-upstream.mjs --local 4.146.0  # override the local baseline for a dry run (does not read vendor/)
 node scripts/test-upstream-watch.mjs       # regression suite (offline, never notifies)
 ```
 
@@ -929,7 +930,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
 Ready to use immediately — **no second step, no "Install environment", no install-guide modal**.
 The main package is only **~353KB** (the plugin's own code plus the launcher); everything else is dependencies:
 
-- **the VS Code tree** (`lib/vscode` 195.0MB + `out/browser` + `src/browser`) is a **platform-independent package**
+- **the VS Code tree** (`lib/vscode` 205.9MB + `out/browser` + `src/browser`) is a **platform-independent package**
   `@jinsiyu/dshcs-vscode-server@<code-server version>` declared in the plugin's `dependencies`; it runs from
   `<profile>\node_modules\@jinsiyu\dshcs-vscode-server\vscode` (the old full tree at
   `@jinsiyu/dshcs-code-server/code-server` and the 0.1.37 platform sub-packages are **no longer recognised**);
@@ -945,7 +946,7 @@ The main package is only **~353KB** (the plugin's own code plus the launcher); e
 - consequently the dependency graph contains **no package with pre/install/postinstall or a `binding.gyp`** →
   no profile `allowBuilds`, no build script ever runs, and **the user machine needs no C++ toolchain**;
 - **upgrading the plugin no longer re-downloads the tree**: the tree package is cached by version
-  (~54MB, ~186MB unpacked).
+  (~70MB, ~206MB unpacked).
 
 ### Install mechanism (why it is built this way)
 
@@ -989,8 +990,8 @@ The main package is only **~353KB** (the plugin's own code plus the launcher); e
      tree ships neither, and code that builds dependency paths explicitly (e.g. the bundled TypeScript extension looking
      for `<ext>/../node_modules/typescript/lib/tsserver.js`) otherwise reports
      "VS Code's tsserver was deleted by another application…" (measured with 1.136.1).
-> **Size note**: the plugin tarball is **~353KB**; `@jinsiyu/dshcs-vscode-server` is **~54MB** (~186MB unpacked);
-> the 16 native packages add ~250MB. A full install downloads roughly 317MB. Neither `vendor/` nor `repack/` is committed to git (see `.gitignore`).
+> **Size note**: the plugin tarball is **~353KB**; `@jinsiyu/dshcs-vscode-server` is **~70MB** (~206MB unpacked);
+> the 16 native packages add ~250MB. A full install downloads roughly 333MB. Neither `vendor/` nor `repack/` is committed to git (see `.gitignore`).
 
 > **Upgrading from ≤ 0.1.43**: the tree package used to be `@jinsiyu/dshcs-code-server` (the full code-server tree with
 > `out/node` and 136 runtime deps) and is now `@jinsiyu/dshcs-vscode-server` (the trimmed tree); **the old package name
@@ -1118,7 +1119,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
 ### Upgrading the VS Code tree (upstream = a code-server release)
 
 - **The version is decided at pack time**: `pnpm run vendor:latest` (= `--force`) pulls the tree of the npm **latest**
-  release; or use `pnpm run vendor:vscode -- --version 4.145.2` / `DSHCS_CODE_SERVER_VERSION`.
+  release; or use `pnpm run vendor:vscode -- --version 4.146.0` / `DSHCS_CODE_SERVER_VERSION`.
   With an existing `vendor/vscode`, a plain `pnpm pack` never upgrades (it is a no-op).
   **Source-tree precedence (fixed in 0.2.13)**: an explicit `--from` uses that tree, while an explicit
   `--force`/`--version` now **always goes to the registry** — before the fix a local source tree won
@@ -1137,6 +1138,17 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
      `dependencies` / `optionalDependencies`, and rewrites `lib/vendored.json`);
   2. `pnpm run publish:repacks` → publish; then bump the plugin version → `pnpm pack`
      → publish the plugin.
+- **Upstream changed its dependency manager (pnpm as of 4.146.0)**: `lib/vscode` no longer ships
+  `npm-shrinkwrap.json` but `pnpm-lock.yaml` + `pnpm-workspace.yaml` (`extensions/` has its own too,
+  lockfileVersion 9.0). npm cannot read a pnpm lock, so a plain `npm install` resolves 23 of the 51 direct
+  dependencies past the lock (`@parcel/watcher` 2.6.0, `@vscode/deviceid` 0.1.6, `koffi` 3.3.4 …) and the
+  artifacts stop matching the versions in the tables. The generator therefore installs **from the lock**:
+  `--lockfile-only --no-frozen-lockfile` first (to align the checksum/config — the upstream `.pnpmfile.mjs`
+  is a build-time file the tarball does not carry, so an empty-hooks stub is written; the `packages:` list and
+  `ignoredOptionalDependencies` are dropped, `minimumReleaseAge` set to 0, `packageImportMethod: copy`), then
+  it verifies **no already-locked package changed version** (set additions/removals are fine: 13
+  `@parcel/watcher-<platform>` optional packages appear), and finally installs with `--frozen-lockfile`.
+  The repacks CI legs therefore install pnpm (`pnpm/action-setup`, version from `packageManager`).
 - **When upstream drops a module from the dependency graph**: declare it in `scripts/repack-platforms.json`'s
   **`dropped`** list — deleting it from `modules` alone is **not** enough, because the generator's
   "keep entries this analysis cannot see" branch resurrects old table rows verbatim (measured 2026-09-30 while
@@ -1150,7 +1162,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
 - `productPath` (`<quality>-<commit>`, part of the client WebSocket path) is **computed from `lib/vscode/product.json`**,
   so upgrading the tree needs no code change — but the routes are registered at activation, so restart `dsh web` afterwards.
 - **No runtime auto-upgrade anymore**: nothing fetches latest at startup; the version is fully determined by the bundled artifact.
-- Bundled locally right now: the tree of `code-server@4.145.2` (VS Code 1.145.2, `productPath=stable-302bc774…`).
+- Bundled locally right now: the tree of `code-server@4.146.0` (VS Code 1.146.0, `productPath=stable-9cc1033c…`).
 
 ### Tree and install-location resolution
 
