@@ -31,8 +31,8 @@ minimumReleaseAgeExclude:
   - '@jinsiyu/dshcs-vscode-spdlog-linux-x64@0.15.8'
   - '@jinsiyu/dshcs-vscode-sqlite3-linux-arm64@5.1.12-vscode'
   - '@jinsiyu/dshcs-vscode-sqlite3-linux-x64@5.1.12-vscode'
-  - '@jinsiyu/dshcs-vscode-server@4.139.1 || 4.140.0 || 4.141.0 || 4.143.1 || 4.144.0 || 4.145.2'
-  - '@jinsiyu/dshcs-vscode-proxy-agent@0.45.0'
+  - '@jinsiyu/dshcs-vscode-server@4.139.1 || 4.140.0 || 4.141.0 || 4.143.1 || 4.144.0 || 4.145.2 || 4.146.0'
+  - '@jinsiyu/dshcs-vscode-proxy-agent@0.45.0 || 0.46.0'
   # code-server 4.144.0 那轮(2026-10-31):重打包模块里 node-pty 跟上游抬到 beta.18,
   # 新版本同样是我们首发,冷却期内解析不到 ⇒ 照约定进排除表。
   - '@jinsiyu/dshcs-node-pty@1.2.0-beta.18'
@@ -46,3 +46,6 @@ minimumReleaseAgeExclude:
   # (@jinsiyu/dshcs-node-pty → 1.2.0-beta.18,见上面第 39 行),其余子包版本全部未动。
   # code-server 4.145.2 那轮(2026-11-12):树包 4.145.2 首发;上游只动了 VS Code 版本与
   # @github/copilot-sdk(整树排除),14 个重打包子包版本一个都没换 ⇒ 只多了上面那行里的 4.145.2。
+  # code-server 4.146.0 那轮(2026-11-27):树包 4.146.0 首发(上游把 lib/vscode 的依赖管理从 npm
+  # 换成了 pnpm,树里改为 pnpm-lock.yaml);重打包子包只有一个换号 —— @vscode/proxy-agent 0.45.0 →
+  # 0.46.0(树清单 ^0.45.0 → ^0.46.0),所以第 34、35 行分别追加了 4.146.0 与 0.46.0。

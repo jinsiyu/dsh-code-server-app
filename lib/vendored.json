@@ -46,7 +46,7 @@
     {
       "alias": "@vscode/proxy-agent",
       "package": "@jinsiyu/dshcs-vscode-proxy-agent",
-      "version": "0.45.0"
+      "version": "0.46.0"
     },
     {
       "alias": "@vscode/spdlog",

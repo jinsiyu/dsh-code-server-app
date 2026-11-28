@@ -15,9 +15,18 @@
 //      为什么弃用「平台聚合包 + npm: 别名」:见 docs/desktop-first-install-root-cause.md。
 //
 // 用法:node scripts/vendor-repacks.mjs [--from <已完整安装的 code-server 树>]
-//        [--target win32-arm64,win32-x64] [--scope @jinsiyu] [--pack]
-//   不给 --from 时自动准备源树(按 vendor/VENDOR.json 的版本 npm install --ignore-scripts,再在
-//   lib/vscode 里解包 + rebuild;耗时且需要工具链,维护者换版本时用)。--pack 生成 repack/tgz/*.tgz。
+//        [--target win32-arm64,win32-x64] [--scope @jinsiyu] [--pack] [--tables-only]
+//   不给 --from 时自动准备源树(按 vendor/VENDOR.json 的版本解包,再在 lib/vscode 里装内部依赖 +
+//   rebuild;耗时且需要工具链,维护者换版本时用)。--pack 生成 repack/tgz/*.tgz。
+//   --tables-only:只重算两张表(lib/vendored.json + 插件 package.json 的依赖),不建树、不打包。
+//   用于「本机工具链编不出原生包、但需要先把表提交上去让 CI 各腿去编译」的场景:硬闸门由 CI 的
+//   `--pack` 腿负责,本机只负责把**宿主无关**的表算对。
+//
+// 内部依赖的安装方式(2026-11-27,code-server 4.146.0 / VS Code 1.146 起):上游从 npm 换成了 pnpm,
+// 树里不再有 npm-shrinkwrap.json,改成 lib/vscode/pnpm-lock.yaml(extensions 也有自己的一份)。
+// 于是这里按锁驱动安装 —— npm 读不懂 pnpm 锁,直接 npm install 会把 51 个直接依赖里的 23 个解析到
+// 比锁更新的版本(实测 @parcel/watcher 2.6.0 / @vscode/deviceid 0.1.6 / koffi 3.3.4 / xterm beta.340),
+// 打出来的子包内容就会与表里写的版本号脱钩。
 import { existsSync, readFileSync, readdirSync, mkdirSync, rmSync, writeFileSync, cpSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,6 +64,13 @@ const SKIP_INDEPENDENT = process.argv.includes('--skip-independent');
 //   独立那条腿用的就是它:平台无关层是所有平台共用的同一份产物,先于平台专属腿执行、只发一次;
 //   平台专属腿各自带 --skip-independent。两者互为反面,同时给直接报错。
 const ONLY_INDEPENDENT = process.argv.includes('--only-independent');
+// --tables-only:只重算两张表(lib/vendored.json + 插件 package.json),不建树、不打包、不跑硬闸门。
+//   场景:本机工具链编不出某些原生包(例如 Windows 上缺 v145 工具集),但表是宿主无关的,可以先算好
+//   提交,让 CI 的各目标腿去编译打包 —— 硬闸门在那几条腿上执行才有意义。
+const TABLES_ONLY = process.argv.includes('--tables-only');
+if (TABLES_ONLY && DO_PACK) {
+  throw new Error('--tables-only 与 --pack 不能同时给(--tables-only 只写表,不产 tarball)');
+}
 if (SKIP_INDEPENDENT && ONLY_INDEPENDENT) {
   throw new Error('--skip-independent 与 --only-independent 不能同时给(一个是不产平台无关包,一个是只产它)');
 }
@@ -77,6 +93,126 @@ function npm(args, cwd) {
   const cli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
   if (existsSync(cli)) run(process.execPath, [cli, ...args], cwd, env);
   else run(process.platform === 'win32' ? 'npm.cmd' : 'npm', args, cwd, env);
+}
+function pnpm(args, cwd) {
+  const env = { npm_config_update_notifier: 'false', CI: process.env.CI ?? '' };
+  run(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', args, cwd, env);
+}
+
+// ───────────────────────── 上游 pnpm 锁(code-server ≥ 4.146 / VS Code ≥ 1.146)─────────────────────
+// 上游把 lib/vscode 的依赖管理从 npm 换成了 pnpm:树里不再有 npm-shrinkwrap.json,而是
+// pnpm-lock.yaml + pnpm-workspace.yaml(extensions/ 另有一份)。npm 完全不读这两个文件,所以必须按
+// 锁驱动安装;否则直接依赖会被解到比锁更新的版本,打出来的子包内容与版本号脱钩(见文件头注释)。
+
+/** pnpm-lock.yaml 里 `packages:` 段的条目集合(形如 `@parcel/watcher@2.5.6`)。
+ *  用来校验「重写锁」这一步只改了配置、没改解析结果。 */
+function lockPackages(file) {
+  const keys = new Set();
+  let inPackages = false;
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    if (/^packages:\s*$/.test(line)) { inPackages = true; continue; }
+    if (inPackages && /^[A-Za-z]/.test(line)) inPackages = false;
+    if (!inPackages) continue;
+    const m = line.match(/^  (\S.*?):\s*$/);
+    if (m) keys.add(m[1].replace(/^'+|'+$/g, ''));
+  }
+  return keys;
+}
+
+/** `包@版本` → 包名 → 版本集合(同一个名字可能同时存在多个版本,例如 semver 7.x 的两个小版本)。
+ *  注意作用域名里的 `@`:取**最后**一个 `@` 作分隔符。 */
+function lockVersionMap(file) {
+  const map = new Map();
+  for (const key of lockPackages(file)) {
+    const at = key.lastIndexOf('@');
+    if (at <= 0) continue;
+    const name = key.slice(0, at);
+    const version = key.slice(at + 1);
+    if (!map.has(name)) map.set(name, new Set());
+    map.get(name).add(version);
+  }
+  return map;
+}
+
+/** 删掉 pnpm-workspace.yaml 里某个顶层键的整块(含其缩进子行)。 */
+function dropYamlBlock(lines, key) {
+  const out = [];
+  let skipping = false;
+  for (const line of lines) {
+    if (!skipping && new RegExp(`^${key}:`).test(line)) { skipping = true; continue; }
+    if (skipping) {
+      if (/^\s/.test(line) || line.trim() === '') continue;
+      skipping = false;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+/** 规范化**临时源树**里的 pnpm-workspace.yaml(不动仓库里的 vendor/,那是上游原样)。
+ *  必须改的三处:
+ *   · packages: lib/vscode 里指向没发布的 web/;extensions 里是 40 个扩展子包 —— 跑起来会把整个
+ *     扩展仓库的依赖(playwright / esbuild / msal …)全装一遍,而分析只需要根 importer。
+ *   · ignoredOptionalDependencies: ['@parcel/watcher-*'] —— 平台专属的 watcher 二进制正是要打进
+ *     子包的东西,被它过滤掉以后永远没有 .node。
+ *   · minimumReleaseAge: 10080 —— 7 天冷却期会让冻结安装先做供应链策略检查(实测 2m51s/次)并在
+ *     锁里含新包时直接失败;锁已经把版本钉住了,这层检查在这里没有额外价值。
+ *  另外写 packageImportMethod: copy —— 硬链接会让源树文件与 pnpm store 共享 inode,后面把 gyp 的
+ *  SpectreMitigation 降级、跑 rebuild 都会连带改坏 store(dev 机上还会跨项目串味)。 */
+function normalizePnpmRoot(dir) {
+  const wsFile = join(dir, 'pnpm-workspace.yaml');
+  if (existsSync(wsFile)) {
+    let lines = readFileSync(wsFile, 'utf8').split(/\r?\n/);
+    lines = dropYamlBlock(lines, 'packages');
+    lines = dropYamlBlock(lines, 'ignoredOptionalDependencies');
+    lines = lines.map((l) => (/^minimumReleaseAge:\s/.test(l) ? 'minimumReleaseAge: 0' : l));
+    if (!lines.some((l) => /^packageImportMethod:/.test(l))) lines.push('packageImportMethod: copy');
+    const text = lines.join('\n');
+    writeFileSync(wsFile, text.endsWith('\n') ? text : `${text}\n`, 'utf8');
+    // 上游的 pnpm-workspace.yaml 指向 `.pnpmfile.mjs`,但发布的 tarball 不带它(它是构建期文件)。
+    // 空的 hooks 与上游的解析结果一致 —— 下面 lockPackages() 的前后比对会证明这一点。
+    if (/^pnpmfile:/m.test(text) && !existsSync(join(dir, '.pnpmfile.mjs'))) {
+      writeFileSync(join(dir, '.pnpmfile.mjs'), 'export const hooks = {};\n', 'utf8');
+    }
+  } else if (!existsSync(join(dir, '.npmrc'))) {
+    writeFileSync(join(dir, '.npmrc'), 'package-import-method=copy\n', 'utf8');
+  }
+}
+
+/** 按 pnpm 锁安装一棵内部依赖目录。三步:
+ *  ① `--lockfile-only --no-frozen-lockfile`:把锁里的 pnpmfileChecksum / 工作区设置对齐到我们规范化
+ *     后的配置(tarball 里的锁是上游仓库状态,直接冻结装会因为 checksum 不匹配而拒绝);
+ *  ② 校验**已锁定的包版本一个都没变**。集合增删是合法的、也是预期的:`packages:` 里会出现
+ *     `@parcel/watcher-<平台>` 那 13 个可选平台包(上游用 ignoredOptionalDependencies 屏蔽了它们,
+ *     我们正需要它们来产原生子包),而 `@vscode/codicons` 这类只属于 `web` 工作区的条目会随
+ *     「删掉 packages: 列表」一起消失。真正的危险是**版本被重解析**,那会让产物与表里的版本号脱钩;
+ *  ③ `--frozen-lockfile` 安装,拿到与锁逐包一致的 node_modules。 */
+function installFromPnpmLock(dir, label) {
+  const lockFile = join(dir, 'pnpm-lock.yaml');
+  const before = lockVersionMap(lockFile);
+  normalizePnpmRoot(dir);
+  console.log(`[repack] ${label}:对齐 pnpm 锁(只改配置,不改版本)…`);
+  pnpm(['install', '--lockfile-only', '--no-frozen-lockfile', '--ignore-scripts',
+    '--config.minimum-release-age=0'], dir);
+  const after = lockVersionMap(lockFile);
+  const drifted = [];
+  for (const [name, versions] of before) {
+    const now = after.get(name);
+    if (now === undefined) continue; // 因删掉工作区 importer 而消失 ⇒ 不是版本漂移
+    if (now.size !== versions.size || [...versions].some((v) => !now.has(v))) {
+      drifted.push(`${name}: ${[...versions].join('|')} → ${[...now].join('|')}`);
+    }
+  }
+  if (drifted.length > 0) {
+    throw new Error(`${label}: pnpm 重写锁时有 ${drifted.length} 个已锁定包的版本变了`
+      + `(${drifted.slice(0, 8).join('; ')})—— 说明 pnpm 重新解析了依赖,产物版本会与表脱钩;`
+      + '请核对上游 .pnpmfile.mjs 的 hooks 与 pnpm 版本');
+  }
+  const added = [...after.keys()].filter((n) => !before.has(n));
+  if (added.length > 0) console.log(`[repack] ${label}:锁里新增 ${added.length} 个包(可选平台包/工作区差异):`
+    + `${added.slice(0, 6).join(', ')}${added.length > 6 ? ' …' : ''}`);
+  console.log(`[repack] ${label}:冻结安装(${after.size} 个包名,与锁一致)…`);
+  pnpm(['install', '--prod', '--ignore-scripts', '--frozen-lockfile'], dir);
 }
 
 /** 收集树里的所有包(顶层 + 嵌套)。 */
@@ -316,8 +452,14 @@ function prepareSourceTree() {
     .map((rel) => join(tree, rel))
     .filter((dir) => existsSync(join(dir, 'package.json')));
   for (const dir of innerDirs) {
-    console.log(`[repack] 解包内部依赖(不执行脚本): ${relative(pkgRoot, dir)}`);
-    npm(['install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], dir);
+    const label = relative(pkgRoot, dir).replaceAll('\\', '/');
+    if (existsSync(join(dir, 'pnpm-lock.yaml'))) {
+      console.log(`[repack] 解包内部依赖(pnpm 锁驱动,不执行脚本): ${label}`);
+      installFromPnpmLock(dir, label);
+    } else {
+      console.log(`[repack] 解包内部依赖(不执行脚本): ${label}`);
+      npm(['install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], dir);
+    }
   }
   if (!spectreLibsFor(process.arch)) {
     const n = relaxSpectre(tree);
@@ -753,6 +895,61 @@ function verifyOptionalSubtreeDeps(dirs, directDeps) {
   }
 }
 
+/** 写两张表(宿主无关的构建产物):
+ *   ① lib/vendored.json —— 运行时用它把真名子包补成原始名字,并记每模块的目标白名单;
+ *   ② 插件 package.json 的 dependencies/optionalDependencies —— 树 + 纯 JS 直装集 + 全平台重打包包写
+ *      dependencies(真名);平台专属的写 optionalDependencies(真名 + 包自带 os/cpu,按架构自动选),
+ *      它们自己的注册表依赖再由 OPTIONAL_SUBTREE_DEPS 提到 dependencies(否则 pnpm 丢包,见该表注释)。
+ *      这样每个包在依赖图里都是「根项目的直接依赖」,不依赖 pnpm 对可选子树别名的处理
+ *      (见 docs/desktop-first-install-root-cause.md)。
+ *  --tables-only 也走这里 —— 它不建树、不打包,只把表算对。 */
+function writeTables({ modules, declare, allTargets, publishedTargets, vscodePkg }) {
+  const vendoredDoc = {
+    schemaVersion: 1,
+    generatedBy: 'scripts/vendor-repacks.mjs',
+    scope: SCOPE,
+    targets: allTargets,
+    modules: modules.map((m) => {
+      const entry = { alias: m.alias, package: m.package, version: m.version };
+      if (m.platform) {
+        entry.platform = true;
+        // 每模块目标白名单:运行时(lib/native.js)据此跳过本平台不适用的模块 ——
+        // 否则 Linux 上会去找 @jinsiyu/dshcs-vscode-windows-registry-linux-x64,把缺包报成故障。
+        entry.targets = [...(Array.isArray(m.targets) ? m.targets : allTargets)];
+      }
+      return entry;
+    }),
+  };
+  writeFileSync(join(pkgRoot, 'lib', 'vendored.json'), `${JSON.stringify(vendoredDoc, null, 2)}\n`, 'utf8');
+  const independent = modules.filter((m) => !m.platform);
+  const specific = modules.filter((m) => m.platform);
+  console.log(`[repack] 重打包表 → lib/vendored.json(${modules.length} 个:全平台 ${independent.length} / 平台专属 ${specific.length})`);
+
+  const pkgFile = join(pkgRoot, 'package.json');
+  const pluginPkg = readJson(pkgFile);
+  pluginPkg.dependencies = Object.fromEntries([
+    [vscodePkg.name, vscodePkg.version],
+    ...declare.map((d) => [d.name, d.version]),
+    ...independent.map((m) => [m.package, m.version]),
+    ...Object.entries(OPTIONAL_SUBTREE_DEPS),
+  ].sort(([a], [b]) => a.localeCompare(b)));
+  pluginPkg.optionalDependencies = Object.fromEntries(publishedTargets
+    .flatMap((t) => specific.filter((m) => m.targets.includes(t)).map((m) => [`${m.package}-${t}`, m.version]))
+    .sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(pkgFile, JSON.stringify(pluginPkg, null, 2) + '\n', 'utf8');
+  console.log(`[repack] 已写入 package.json:dependencies ${Object.keys(pluginPkg.dependencies).length} 个`
+    + `(VS Code 树 + 纯 JS + ${independent.length} 个全平台重打包包`
+    + ` + ${Object.keys(OPTIONAL_SUBTREE_DEPS).length} 个 optional 子树兜底依赖),`
+    + `optionalDependencies ${Object.keys(pluginPkg.optionalDependencies).length} 个`
+    + `(${specific.length} 个平台专属重打包包 × 已发布目标 ${publishedTargets.join('|')},按每模块白名单取交集)`);
+  const pendingTargets = allTargets.filter((t) => !publishedTargets.includes(t));
+  if (pendingTargets.length > 0) {
+    console.log(`[repack] 注意:${pendingTargets.join(', ')} 的子包**还没发布到 npm** ⇒ 暂不写进插件依赖`
+      + '(写进去会让 pnpm install 解析一个不存在的包)。发布后把 scripts/repack-platforms.json 的'
+      + ' publishedTargets 补齐、再跑一次本脚本,并刷新 pnpm-lock.yaml');
+  }
+}
+
 function main() {
   const hostKey = `${process.platform}-${process.arch}`;
   // 「构建哪些目标」(--target,缺省本机)与「产品覆盖哪些目标」是两件事:前者只影响本次构建,
@@ -808,6 +1005,26 @@ function main() {
     }
   }
   console.log(`\n直装集(${declare.length}): ${declare.map((d) => d.name).join(', ')}\n`);
+
+  if (TABLES_ONLY) {
+    const vendorTreeVersion = readJson(join(pkgRoot, 'vendor', 'vscode', 'package.json'))?.version ?? null;
+    if (typeof vendorTreeVersion !== 'string' || vendorTreeVersion === '') {
+      throw new Error('读不到 vendor/vscode/package.json 的版本 ⇒ 树包条目没法写(先跑 vendor-vscode-server.mjs)');
+    }
+    writeTables({
+      modules,
+      declare,
+      allTargets,
+      publishedTargets,
+      vscodePkg: { name: `${SCOPE}/dshcs-vscode-server`, version: vendorTreeVersion },
+    });
+    console.log('[repack] --tables-only:只写表;未建树、未打包、未跑硬闸门(那三条由 CI 的 --pack 腿负责)');
+    if (autoSourceTree !== null) {
+      rmSync(autoSourceTree, { recursive: true, force: true });
+      console.log('[repack] 已清理自动准备的源树');
+    }
+    return;
+  }
 
   mkdirSync(join(OUT, 'build'), { recursive: true });
 
@@ -1067,59 +1284,10 @@ function main() {
     ...declare.map((d) => d.name),
     ...Object.keys(OPTIONAL_SUBTREE_DEPS),
   ]));
-  // 3) 重打包表(lib/vendored.json,随插件发布):运行时用它把真名子包补成原始名字
-  const vendoredDoc = {
-    schemaVersion: 1,
-    generatedBy: 'scripts/vendor-repacks.mjs',
-    scope: SCOPE,
-    targets: allTargets,
-    modules: modules.map((m) => {
-      const entry = { alias: m.alias, package: m.package, version: m.version };
-      if (m.platform) {
-        entry.platform = true;
-        // 每模块目标白名单:运行时(lib/native.js)据此跳过本平台不适用的模块 ——
-        // 否则 Linux 上会去找 @jinsiyu/dshcs-vscode-windows-registry-linux-x64,把缺包报成故障。
-        entry.targets = [...(Array.isArray(m.targets) ? m.targets : allTargets)];
-      }
-      return entry;
-    }),
-  };
-  writeFileSync(join(pkgRoot, 'lib', 'vendored.json'), `${JSON.stringify(vendoredDoc, null, 2)}\n`, 'utf8');
-  const independent = modules.filter((m) => !m.platform);
-  const specific = modules.filter((m) => m.platform);
-  console.log(`[repack] 重打包表 → lib/vendored.json(${modules.length} 个:全平台 ${independent.length} / 平台专属 ${specific.length})`);
+  writeTables({ modules, declare, allTargets, publishedTargets, vscodePkg });
 
   writeFileSync(join(OUT, 'pack-plan.json'), JSON.stringify(plan, null, 2) + '\n', 'utf8');
   console.log(`[repack] 生成 ${plan.length} 个待打包目录 → repack/ (计划:repack/pack-plan.json)`);
-
-  // 4) 改写插件 package.json 的依赖:树 + 纯 JS 直装集 + **全平台**重打包包写 dependencies(真名);
-  //    平台专属的重打包包按目标写 optionalDependencies(真名 + 包自带 os/cpu,包管理器按架构自动选),
-  //    它们自己的注册表依赖再由 OPTIONAL_SUBTREE_DEPS 提到 dependencies(否则 pnpm 丢包,见该表注释)。
-  //    这样每个包在依赖图里都是「根项目的直接依赖」,不依赖 pnpm 对可选子树别名的处理
-  //    (见 docs/desktop-first-install-root-cause.md)。
-  const pkgFile = join(pkgRoot, 'package.json');
-  const pluginPkg = readJson(pkgFile);
-  pluginPkg.dependencies = Object.fromEntries([
-    [vscodePkg.name, vscodePkg.version],
-    ...declare.map((d) => [d.name, d.version]),
-    ...independent.map((m) => [m.package, m.version]),
-    ...Object.entries(OPTIONAL_SUBTREE_DEPS),
-  ].sort(([a], [b]) => a.localeCompare(b)));
-  pluginPkg.optionalDependencies = Object.fromEntries(publishedTargets
-    .flatMap((t) => specific.filter((m) => m.targets.includes(t)).map((m) => [`${m.package}-${t}`, m.version]))
-    .sort(([a], [b]) => a.localeCompare(b)));
-  writeFileSync(pkgFile, JSON.stringify(pluginPkg, null, 2) + '\n', 'utf8');
-  console.log(`[repack] 已写入 package.json:dependencies ${Object.keys(pluginPkg.dependencies).length} 个`
-    + `(VS Code 树 + 纯 JS + ${independent.length} 个全平台重打包包`
-    + ` + ${Object.keys(OPTIONAL_SUBTREE_DEPS).length} 个 optional 子树兜底依赖),`
-    + `optionalDependencies ${Object.keys(pluginPkg.optionalDependencies).length} 个`
-    + `(${specific.length} 个平台专属重打包包 × 已发布目标 ${publishedTargets.join('|')},按每模块白名单取交集)`);
-  const pendingTargets = allTargets.filter((t) => !publishedTargets.includes(t));
-  if (pendingTargets.length > 0) {
-    console.log(`[repack] 注意:${pendingTargets.join(', ')} 的子包**还没发布到 npm** ⇒ 暂不写进插件依赖`
-      + '(写进去会让 pnpm install 解析一个不存在的包)。发布后把 scripts/repack-platforms.json 的'
-      + ' publishedTargets 补齐、再跑一次本脚本,并刷新 pnpm-lock.yaml');
-  }
 
   // 5) 可选:直接打包
   if (DO_PACK) {

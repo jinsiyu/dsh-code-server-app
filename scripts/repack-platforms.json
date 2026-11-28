@@ -26,6 +26,7 @@
     "",
     "已经钉过版本的模块(每次上钉都记一行,免得下一个人看不出这个号为什么和上游不一样):",
     "  · @vscode/proxy-agent → 0.45.0(code-server 4.140.0 那轮:上游范围允许 0.44.0 漂到 0.45.0);",
+    "  · @vscode/proxy-agent → 0.46.0(code-server 4.146.0 那轮:树清单从 ^0.45.0 抬到 ^0.46.0,pnpm 锁里锁定 0.46.0)。",
     "  · @vscode/windows-registry → 1.3.0(code-server 4.141.0 那轮:树清单从 ^1.2.0 抬到 ^1.3.0)。",
     "    1.3.0 是 GetStringRegKey 的实现修复 —— 校验 dwType 必须是 REG_SZ/REG_EXPAND_SZ,并用",
     "    strnlen(szBuffer, dwBufferSize) 夹住长度;1.2.0 直接 `result = szBuffer`,缓冲区不按 NUL",
@@ -50,6 +51,16 @@
     "    变化,所以本轮只有树包换号(@jinsiyu/dshcs-vscode-server@4.145.2),子包版本零变化。本机 MSVC 工具集没有",
     "    v145(BuildTools 只装了 v143)⇒ win32 原生包在此机器上一律 rebuild 失败(MSB8020),原生层只能由 CI",
     "    repacks.yml 的腿构建;本轮原生层零变化,故不需要本机构建。",
+    "  · code-server 4.146.0 那轮(2026-11-27):**上游把 lib/vscode 的依赖管理从 npm 换成了 pnpm** —— 树里不再有",
+    "    npm-shrinkwrap.json,改成 pnpm-lock.yaml + pnpm-workspace.yaml(extensions/ 也有一份,lockfileVersion 9.0)。",
+    "    于是 scripts/vendor-repacks.mjs 的「解包内部依赖」改成**按 pnpm 锁驱动**:npm 读不懂 pnpm 锁,直接",
+    "    npm install 会把 51 个直接依赖里的 23 个解到比锁更新的版本(实测 @parcel/watcher 2.6.0 /",
+    "    @vscode/deviceid 0.1.6 / koffi 3.3.4 / @xterm/xterm 6.1.0-beta.340),产物就会与表里的版本号脱钩。",
+    "    直接依赖表 38 项与 4.145.2 轮**逐项一致**(katex 0.16.47 / ws 8.21.0 / tar 7.5.22 / yauzl 3.3.1 /",
+    "    zod 4.4.3 / xterm beta.304 …),唯一换号的重打包模块是 @vscode/proxy-agent 0.45.0 → 0.46.0",
+    "    (树清单 ^0.45.0 → ^0.46.0),故本轮钉它并重发;其余 13 个模块版本不变。extensions 根依赖仍只有",
+    "    typescript 6.0.3。本机 MSVC 仍缺 v145 ⇒ win32 原生包照旧由 CI 构建;本轮用 --tables-only 先把",
+    "    宿主无关的两张表算好提交,硬闸门由 CI 的 --pack 腿执行。",
     "  不再需要的模块用下面的 dropped(不是从 modules 里悄悄删掉 —— 删掉只会让「跨平台保留」把它从旧表复活)。"
   ],
   "targets": [
@@ -111,7 +122,7 @@
 
     "@parcel/watcher": { "platform": false },
     "@vscode/fs-copyfile": { "platform": false },
-    "@vscode/proxy-agent": { "platform": false, "version": "0.45.0" },
+    "@vscode/proxy-agent": { "platform": false, "version": "0.46.0" },
     "cpu-features": { "platform": false },
     "node-pty": { "platform": false, "version": "1.2.0-beta.18" },
     "ssh2": { "platform": false }

@@ -139,6 +139,11 @@ jobs:
         with:
           node-version: 24
 
+      # 内部依赖按上游的 pnpm-lock.yaml 安装(code-server ≥ 4.146 / VS Code ≥ 1.146 起上游改用 pnpm)。
+      # 版本取自仓库 package.json 的 packageManager;这里只装 pnpm 工具,不在仓库根跑 pnpm install。
+      - name: 安装 pnpm(重打包内部依赖要用)
+        uses: pnpm/action-setup@v6
+
       - name: 复制仓库到 $RUNNER_TEMP(不弄脏检出)
         shell: pwsh
         run: |
@@ -256,6 +261,11 @@ jobs:
         with:
           node-version: 24
 
+      # 内部依赖按上游的 pnpm-lock.yaml 安装(code-server ≥ 4.146 / VS Code ≥ 1.146 起上游改用 pnpm)。
+      # 版本取自仓库 package.json 的 packageManager;这里只装 pnpm 工具,不在仓库根跑 pnpm install。
+      - name: 安装 pnpm(重打包内部依赖要用)
+        uses: pnpm/action-setup@v6
+
       # vendor-repacks 会重写 lib/vendored.json 与插件 package.json(那是它的正常职责)⇒ 在副本里跑,
       # 不弄脏检出(与 linux 探针同一做法)。脚本只用 Node 内置模块 ⇒ 副本不需要 node_modules。
       - name: 复制仓库到 $RUNNER_TEMP(不弄脏检出)
@@ -372,6 +382,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+
+      # 内部依赖按上游的 pnpm-lock.yaml 安装(code-server ≥ 4.146 / VS Code ≥ 1.146 起上游改用 pnpm)。
+      # 版本取自仓库 package.json 的 packageManager;这里只装 pnpm 工具,不在仓库根跑 pnpm install。
+      - name: 安装 pnpm(重打包内部依赖要用)
+        uses: pnpm/action-setup@v6
 
       - name: 复制仓库到 $RUNNER_TEMP(不弄脏检出)
         shell: pwsh
@@ -495,6 +510,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+
+      # 内部依赖按上游的 pnpm-lock.yaml 安装(code-server ≥ 4.146 / VS Code ≥ 1.146 起上游改用 pnpm)。
+      # 版本取自仓库 package.json 的 packageManager;这里只装 pnpm 工具,不在仓库根跑 pnpm install。
+      - name: 安装 pnpm(重打包内部依赖要用)
+        uses: pnpm/action-setup@v6
 
       - name: 复制仓库到 $RUNNER_TEMP(不弄脏检出)
         shell: bash
@@ -658,6 +678,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+
+      # 内部依赖按上游的 pnpm-lock.yaml 安装(code-server ≥ 4.146 / VS Code ≥ 1.146 起上游改用 pnpm)。
+      # 版本取自仓库 package.json 的 packageManager;这里只装 pnpm 工具,不在仓库根跑 pnpm install。
+      - name: 安装 pnpm(重打包内部依赖要用)
+        uses: pnpm/action-setup@v6
 
       - name: 复制仓库到 $RUNNER_TEMP(不弄脏检出)
         shell: bash
