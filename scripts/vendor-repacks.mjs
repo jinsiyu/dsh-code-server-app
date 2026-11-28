@@ -76,6 +76,11 @@ if (SKIP_INDEPENDENT && ONLY_INDEPENDENT) {
 }
 const TARGETS = argValues('--target');
 // Copilot 整树排除:620MB、依赖链里还有带脚本的包,且 code-server 里用不到。
+// 注意(VS Code 1.146 起):上游把 `@github/copilot-sdk` **静态 import** 进了服务入口
+// (`lib/vscode/out/server-main.js` 顶层的 `import{CopilotClient,RuntimeConnection}from …`,agent host 的
+// 证书命令用)—— ESM 静态 import 在加载期就要解析成功,缺包会让服务直接 exit 2(ERR_MODULE_NOT_FOUND)。
+// 所以「排除」不等于「树上可以没有」:运行时由 lib/native.js 的 ensureExcludedModuleStubs() 补一个
+// 只可解析、调用即抛的占位包。哪天上游真的在启动路径上用起 Copilot,这里的排除就得重新评估。
 const EXCLUDE = [/^@github\//, /^@vscode\/copilot-api$/];
 
 const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };

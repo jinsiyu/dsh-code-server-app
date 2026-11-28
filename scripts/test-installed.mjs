@@ -22,7 +22,9 @@
 //   ⑤ lib/vendored.json 里每个重打包包在当前平台的真名都能在 profile 里找到
 //   ⑥ 已安装的 lib/native.js:ensureRuntimeLayout() 补 junction 后没有缺失的原生模块
 //   ⑦ VS Code 树本体在位(dshcs-vscode-server/vscode/lib/vscode/out/server-main.js)
+//   ⑧ 树的服务入口真的能启动(`server-main.js --version`)—— 文件在位 ≠ 模块图能加载
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -177,6 +179,19 @@ try {
 // ⑦ VS Code 树本体
 const treeEntry = join(profileModules, '@jinsiyu', 'dshcs-vscode-server', 'vscode', 'lib', 'vscode', 'out', 'server-main.js');
 check('VS Code 树本体在位(server-main.js)', existsSync(treeEntry), treeEntry);
+
+// ⑧ 服务入口真的能加载:跑 `server-main.js --version`(打印 VS Code 版本/commit/arch 后立即退出)。
+//    这条是 2026-11-28 那次线上故障的回归闸门:VS Code 1.146 起服务入口顶层静态 import 了
+//    `@github/copilot-sdk`(被整树排除),文件明明在位,进程却在模块加载期 exit 2
+//    (ERR_MODULE_NOT_FOUND)—— ⑦ 这种"存在性"断言看不出来,只有真的把模块图加载一遍才发现。
+if (existsSync(treeEntry)) {
+  const res = spawnSync(process.execPath, [treeEntry, '--version'], { encoding: 'utf8', timeout: 180000 });
+  const detail = (res.stdout ?? '').trim().split(/\r?\n/).join(' | ')
+    || (res.stderr ?? '').trim().split(/\r?\n/).slice(0, 3).join(' | ');
+  check('服务入口能启动(server-main.js --version)', res.status === 0, detail.slice(0, 240));
+} else {
+  skip('服务入口能启动(server-main.js --version)', '树本体不在位(上一条已 FAIL)');
+}
 
 const failed = checks.filter(([, ok]) => !ok);
 if (failed.length > 0) dumpProfile();

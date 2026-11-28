@@ -902,7 +902,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
   (`vscode/lib/vscode/node_modules` → 包 `node_modules` → `<profile>/node_modules`)。
   (旧全量树 `@jinsiyu/dshcs-code-server`、0.1.37 平台专属子包与包内 `vendor/code-server` 的回退**已随旧代分支删除**。)
 - **运行时布局自愈**(`lib/native.js` 的 `ensureRuntimeLayout()`,**激活时(先于 envCheck)与每次启动前**幂等执行):
-  host 会在 VS Code 树里补两类 **junction**(Windows junction / POSIX 目录软链):
+  host 会在 VS Code 树里补两类 **junction**(Windows junction / POSIX 目录软链),外加一个占位包:
   1. `ensureAliasLinks()`:按 `lib/vendored.json` 把 16 个**原始名字**补到 `<树>/node_modules`
      —— 真名子包装在插件依赖图里,而 VS Code 的 `lib/vscode/out/server-main.js` 用 **ESM import**
      (ESM 不认 `NODE_PATH`),缺了就直接 500;
@@ -911,6 +911,13 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
      —— 精简树里没有这两个目录,**用显式路径拼依赖的代码**
      (如内置 TS 扩展找 `<ext>/../node_modules/typescript/lib/tsserver.js`)否则会报
      「VS Code's tsserver was deleted by another application…」(1.136.1 实测)。
+  3. `ensureExcludedModuleStubs()`:给**被整树排除、却被上游静态 import** 的依赖补一个最小占位包。
+     目前只有 `@github/copilot-sdk`(VS Code 1.146 起 `server-main.js` 顶层就有
+     `import{CopilotClient,RuntimeConnection}from"@github/copilot-sdk"`,agent host 的证书命令用)。
+     占位包只让**解析**通过(导出这两个名字,构造即抛并说明原因),版本号取自树清单里的依赖范围;
+     真包若被谁装进同一位置(没有 `dshcsStub` 标记)则一律不动。
+     为什么不能干脆把真包装上:平台运行时包 `@github/copilot-sdk-<平台>` 解包 **187MB/98 文件**,
+     依赖链里还有带安装脚本的 `koffi` —— 这也是重打包脚本整树排除 Copilot 的原因。
   链接都指向包管理器装出来的真实包,树被重装后的断链会被自动清理重建;`envCheck` 按双锚点解析,
   并用 `NODE_PATH` 兜底 CJS。
 

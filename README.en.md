@@ -981,7 +981,7 @@ The main package is only **~356KB** (the plugin's own code plus the launcher); e
   recognised as fallbacks** — they were deleted with the old-generation branches;
 - **runtime layout self-healing** (`ensureRuntimeLayout()` in `lib/native.js`, idempotent, run **at activation before
   `envCheck` and again before every start**): the host adds two kinds of **junctions** (Windows junctions / POSIX dir
-  symlinks) into the tree:
+  symlinks) plus one stub package into the tree:
   1. `ensureAliasLinks()`: links the 16 **original names** listed in `lib/vendored.json` into `<tree>/node_modules`
      — the real-name packages live in the plugin's dependency graph, and `lib/vscode/out/server-main.js` uses
      **ESM imports** (ESM ignores `NODE_PATH`), so a missing link means an immediate 500;
@@ -990,6 +990,15 @@ The main package is only **~356KB** (the plugin's own code plus the launcher); e
      tree ships neither, and code that builds dependency paths explicitly (e.g. the bundled TypeScript extension looking
      for `<ext>/../node_modules/typescript/lib/tsserver.js`) otherwise reports
      "VS Code's tsserver was deleted by another application…" (measured with 1.136.1).
+  3. `ensureExcludedModuleStubs()`: provides a minimal stub for a dependency that the repack **excludes on
+     purpose** but upstream now imports **statically**. Currently only `@github/copilot-sdk`: since VS Code
+     1.146 `server-main.js` has a top-level `import{CopilotClient,RuntimeConnection}from"@github/copilot-sdk"`
+     (used by the agent-host certificate commands). The stub only makes **resolution** succeed (it exports
+     those two names and throws with an explanation when constructed); its version comes from the tree
+     manifest's dependency range, and a real package installed in that spot (no `dshcsStub` marker) is never
+     touched. Why not ship the real one: the per-platform runtime package
+     `@github/copilot-sdk-<platform>` is **187MB / 98 files** unpacked and pulls `koffi` (install scripts) —
+     the very reasons the repack excludes Copilot wholesale.
 > **Size note**: the plugin tarball is **~356KB**; `@jinsiyu/dshcs-vscode-server` is **~70MB** (~206MB unpacked);
 > the 16 native packages add ~250MB. A full install downloads roughly 333MB. Neither `vendor/` nor `repack/` is committed to git (see `.gitignore`).
 
