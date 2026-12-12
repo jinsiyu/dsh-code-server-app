@@ -75,13 +75,17 @@ if (SKIP_INDEPENDENT && ONLY_INDEPENDENT) {
   throw new Error('--skip-independent 与 --only-independent 不能同时给(一个是不产平台无关包,一个是只产它)');
 }
 const TARGETS = argValues('--target');
-// Copilot 整树排除:620MB、依赖链里还有带脚本的包,且 code-server 里用不到。
-// 注意(VS Code 1.146 起):上游把 `@github/copilot-sdk` **静态 import** 进了服务入口
+// Copilot 整树排除:620MB(单是平台运行时包 `@microsoft/copilot-sdk-<平台>` 就 187MB)、依赖链里还有
+// 带安装脚本的 koffi,且 code-server 里用不到。
+// 注意(VS Code 1.146 起):上游把 Copilot SDK **静态 import** 进了服务入口
 // (`lib/vscode/out/server-main.js` 顶层的 `import{CopilotClient,RuntimeConnection}from …`,agent host 的
 // 证书命令用)—— ESM 静态 import 在加载期就要解析成功,缺包会让服务直接 exit 2(ERR_MODULE_NOT_FOUND)。
+// VS Code 1.150 起这个包从 `@github/copilot-sdk@1.0.30-preview.0` 换名成
+// `@microsoft/copilot-sdk@2.0.10-unstable.48192117278.g64d038d`(导出名没变:CopilotClient / RuntimeConnection;
+// agentHostMain.js 那个文件还多要一个 createAttributedPermissionResult)。
 // 所以「排除」不等于「树上可以没有」:运行时由 lib/native.js 的 ensureExcludedModuleStubs() 补一个
 // 只可解析、调用即抛的占位包。哪天上游真的在启动路径上用起 Copilot,这里的排除就得重新评估。
-const EXCLUDE = [/^@github\//, /^@vscode\/copilot-api$/];
+const EXCLUDE = [/^@github\//, /^@microsoft\/copilot-sdk/, /^@vscode\/copilot-api$/];
 
 const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };
 const flat = (n) => n.replace(/^@/, '').replaceAll('/', '-');
@@ -155,13 +159,18 @@ function dropYamlBlock(lines, key) {
 }
 
 /** 规范化**临时源树**里的 pnpm-workspace.yaml(不动仓库里的 vendor/,那是上游原样)。
- *  必须改的三处:
+ *  必须改的四处:
  *   · packages: lib/vscode 里指向没发布的 web/;extensions 里是 40 个扩展子包 —— 跑起来会把整个
  *     扩展仓库的依赖(playwright / esbuild / msal …)全装一遍,而分析只需要根 importer。
  *   · ignoredOptionalDependencies: ['@parcel/watcher-*'] —— 平台专属的 watcher 二进制正是要打进
  *     子包的东西,被它过滤掉以后永远没有 .node。
  *   · minimumReleaseAge: 10080 —— 7 天冷却期会让冻结安装先做供应链策略检查(实测 2m51s/次)并在
  *     锁里含新包时直接失败;锁已经把版本钉住了,这层检查在这里没有额外价值。
+ *   · nodeLinker: code-server 4.150.0 起上游从 hoisted 换成了 isolated —— node_modules 里每个直接
+ *     依赖变成指向 .pnpm/ 的符号链接,而 analyze() 的 collect() 只认真目录(Dirent.isDirectory() 对
+ *     链接返回 false),isolated 布局下一个包都收不到(实测 4.150.0 首次 --tables-only 就在 analyze()
+ *     里 TypeError:Cannot read properties of undefined)。这里强制回 hoisted:锁仍然逐包钉住版本,
+ *     只改布局,所以分析与产物的版本口径不变。
  *  另外写 packageImportMethod: copy —— 硬链接会让源树文件与 pnpm store 共享 inode,后面把 gyp 的
  *  SpectreMitigation 降级、跑 rebuild 都会连带改坏 store(dev 机上还会跨项目串味)。 */
 function normalizePnpmRoot(dir) {
@@ -171,6 +180,8 @@ function normalizePnpmRoot(dir) {
     lines = dropYamlBlock(lines, 'packages');
     lines = dropYamlBlock(lines, 'ignoredOptionalDependencies');
     lines = lines.map((l) => (/^minimumReleaseAge:\s/.test(l) ? 'minimumReleaseAge: 0' : l));
+    lines = lines.map((l) => (/^nodeLinker:\s/.test(l) ? 'nodeLinker: hoisted' : l));
+    if (!lines.some((l) => /^nodeLinker:/.test(l))) lines.push('nodeLinker: hoisted');
     if (!lines.some((l) => /^packageImportMethod:/.test(l))) lines.push('packageImportMethod: copy');
     const text = lines.join('\n');
     writeFileSync(wsFile, text.endsWith('\n') ? text : `${text}\n`, 'utf8');

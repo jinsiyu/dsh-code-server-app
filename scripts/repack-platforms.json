@@ -40,6 +40,8 @@
     "    shrinkwrap 的锁定版本同步变成 beta.18)。它是 platform:false 的全平台模块,只有 1 个子包,不按平台分包;",
     "    新版本必须先发布 @jinsiyu/dshcs-node-pty@1.2.0-beta.18 再写进插件表,顺序反了 pnpm install 直接解析失败。",
     "    上游这是 beta 号(无正式 API 承诺),本轮只做版本号跟进,不假设行为差异。",
+    "  · node-pty → 1.2.0-beta.19(code-server 4.150.0 那轮:树清单从 ^1.2.0-beta.18 抬到 ^1.2.0-beta.19,",
+    "    pnpm 锁锁定 beta.19)。同样是 beta 号,只跟版本、不假设行为差异;新子包必须先发再写进插件表。",
     "  · code-server 4.144.0 那轮(2026-10-31)除 node-pty 外**没有别的版本变动**:14 个 hasInstallScript 的包",
     "    还是同样 14 个(增减均为 0),其余模块的依赖范围一个没改;shrinkwrap 里 packages 条目 182 → 182,",
     "    新增/移除都是 0,只有 13 处版本号变化 —— 其中 @github/copilot-sdk 整树排除、ip-address / shell-quote",
@@ -61,6 +63,16 @@
     "    (树清单 ^0.45.0 → ^0.46.0),故本轮钉它并重发;其余 13 个模块版本不变。extensions 根依赖仍只有",
     "    typescript 6.0.3。本机 MSVC 仍缺 v145 ⇒ win32 原生包照旧由 CI 构建;本轮用 --tables-only 先把",
     "    宿主无关的两张表算好提交,硬闸门由 CI 的 --pack 腿执行。",
+    "  · code-server 4.150.0 那轮(2026-12-12):上游没有 4.147/4.148,从 4.146.0 直接跳到 4.149.0 → 4.149.1 →",
+    "    4.150.0(VS Code 1.150.0)。lib/vscode 直接依赖 51 → 50,变化面:copilot SDK 换名",
+    "    (@github/copilot-sdk@1.0.30-preview.0 → @microsoft/copilot-sdk@2.0.10-unstable.48192117278.g64d038d,",
+    "    仍整树 EXCLUDE)、新增 @vscode/diff 0.0.2-175(纯 JS,508KB)、移除 node-addon-api 与 **ssh2**",
+    "    (整棵 lib/vscode/out/ 里字符串 'ssh2' 零命中 ⇒ 上游真删了这条依赖,不是我们的判断);版本范围抬升",
+    "    的只有 xterm 全家(→ beta.330~337)、vscode-textmate 9.3.2 → 9.4.1、@devcontainers/cli 0.88.0 → 0.91.0",
+    "    与 node-pty ^1.2.0-beta.18 → ^1.2.0-beta.19。所以本轮 14 个模块里只重钉 node-pty(beta.18 → beta.19),",
+    "    ssh2 与它唯一的传递原生依赖 cpu-features 一起进 dropped;proxy-agent 0.46.0 / windows-registry 1.3.0 不变。",
+    "    树包本身体积反而从 216,480,040 B 降到 177,143,690 B(少 39MB)—— 是 VS Code 自己打包方式的变化,",
+    "    与重打包集无关。extensions 根依赖仍是 typescript 一个。",
     "  不再需要的模块用下面的 dropped(不是从 modules 里悄悄删掉 —— 删掉只会让「跨平台保留」把它从旧表复活)。"
   ],
   "targets": [
@@ -86,7 +98,9 @@
   ],
   "dropped": [
     "koffi",
-    "@microsoft/mxc-sdk"
+    "@microsoft/mxc-sdk",
+    "ssh2",
+    "cpu-features"
   ],
   "_droppedNote": [
     "dropped = 明确**不再依赖**的上游模块。生成器两处都认它:analyze() 不把它加进重打包集,",
@@ -107,6 +121,14 @@
     "  · 不丢的后果:它是 platform:false 的**已发布**模块(表里 0.8.0),「跨平台保留」分支会把别名",
     "    条目从旧表复活 ⇒ 插件 dependencies 一直挂着一个 68MB、没有任何调用方的包;",
     "  · 我们发过的 @jinsiyu/dshcs-microsoft-mxc-sdk@0.8.0 仍留在 npm 上(可回滚),只是不再被依赖。",
+    "",
+    "ssh2 + cpu-features(2026-12-12 丢弃,code-server 4.150.0 那轮):",
+    "  · 4.146.0 的树清单里 ssh2 还是直接依赖(^1.16.0),4.150.0 的清单里条目已经没有了,pnpm-lock 里也搜不到;",
+    "  · 整棵 lib/vscode/out/ grep 'ssh2' **零命中**(静态 import 与裸字符串都没有)⇒ 没有可达调用方,",
+    "    上游是把这条依赖真删了(不是换名/降级),留着只会一直重打包一个没人引用的原生包;",
+    "  · cpu-features 是 ssh2 的唯一原生依赖(platform:false),ssh2 走了它就没有别的声明方 ⇒ 一起丢;",
+    "  · 我们发过的 @jinsiyu/dshcs-ssh2@1.17.0 / @jinsiyu/dshcs-cpu-features@0.0.10 仍留在 npm 上(可回滚),",
+    "    只是不再被依赖;真要恢复,把这两个名字从 dropped 删掉并重新登记进 modules。",
     "恢复办法:把别名从 dropped 删掉、重新登记进 modules,重跑 vendor-repacks.mjs 并发布子包。"
   ],
   "modules": {
@@ -123,8 +145,6 @@
     "@parcel/watcher": { "platform": false },
     "@vscode/fs-copyfile": { "platform": false },
     "@vscode/proxy-agent": { "platform": false, "version": "0.46.0" },
-    "cpu-features": { "platform": false },
-    "node-pty": { "platform": false, "version": "1.2.0-beta.18" },
-    "ssh2": { "platform": false }
+    "node-pty": { "platform": false, "version": "1.2.0-beta.19" }
   }
 }
