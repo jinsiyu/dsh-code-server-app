@@ -878,12 +878,18 @@ const OPTIONAL_SUBTREE_DEPS = {
   mkdirp: '1.0.4',
   'fs-extra': '11.4.0',
   uuid: '14.0.2',
+  // 4.150.0 起要显式钉:上一版它靠在树的直装集里(declare,版本 6.1.0,当初是 ssh2 那条链带进来的),
+  // 4.150.0 的树清单把 ssh2 与 node-addon-api 一起删了 ⇒ 平台专属子包( spdlog / sqlite3 / kerberos )
+  // 的这条注册表依赖突然没人兜底,CI 的 verifyOptionalSubtreeDeps() 当场报
+  // 「注册表依赖 node-addon-api@7.1.0 ... 请把它提为插件直接依赖」。它只是头文件库(node-gyp 编译期用),
+  // 运行时不需要解析,提到插件根只为了让 pnpm 把它放在 profile 根 node_modules、别落进 optional 子树的 skipped。
+  'node-addon-api': '7.1.0',
 };
 
 /** 构建期闸门:平台专属重打包清单里的每个非别名依赖都必须落在**插件根依赖**里,
  *  否则 pnpm 会把它丢进 skipped。两条来源都算数:
  *    · OPTIONAL_SUBTREE_DEPS(仅这些包才需要、由本表钉版本的,例如 bindings);
- *    · 树自己的直装集 `declare`(例如 node-addon-api —— VS Code 树本来就把它列为直接依赖,
+ *    · 树自己的直装集 `declare`(例如 typescript —— VS Code 扩展清单把它列为直接依赖,
  *      生成器会按树里的版本写进插件 dependencies,同样落在 profile 根 node_modules)。
  *  @param dirs - 已生成的平台专属重打包目录。
  *  @param directDeps - 本次将写进插件 dependencies 的名字集合。 */

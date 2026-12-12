@@ -150,6 +150,7 @@
     "libsodium-wrappers": "0.8.4",
     "minimist": "1.2.8",
     "mkdirp": "1.0.4",
+    "node-addon-api": "7.1.0",
     "tar": "7.5.22",
     "tas-client": "0.4.6",
     "typescript": "6.0.3",
