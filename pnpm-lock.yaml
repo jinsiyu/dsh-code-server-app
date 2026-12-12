@@ -9,23 +9,17 @@ importers:
   .:
     dependencies:
       '@devcontainers/cli':
-        specifier: 0.88.0
-        version: 0.88.0
+        specifier: 0.91.0
+        version: 0.91.0
       '@hpke/core':
         specifier: 1.9.0
         version: 1.9.0
-      '@jinsiyu/dshcs-cpu-features':
-        specifier: 0.0.10
-        version: 0.0.10
       '@jinsiyu/dshcs-node-pty':
-        specifier: 1.2.0-beta.18
-        version: 1.2.0-beta.18
+        specifier: 1.2.0-beta.19
+        version: 1.2.0-beta.19
       '@jinsiyu/dshcs-parcel-watcher':
         specifier: 2.5.6
         version: 2.5.6
-      '@jinsiyu/dshcs-ssh2':
-        specifier: 1.17.0
-        version: 1.17.0
       '@jinsiyu/dshcs-vscode-fs-copyfile':
         specifier: 2.0.0
         version: 2.0.0
@@ -33,14 +27,17 @@ importers:
         specifier: 0.46.0
         version: 0.46.0
       '@jinsiyu/dshcs-vscode-server':
-        specifier: 4.146.0
-        version: 4.146.0
+        specifier: 4.150.0
+        version: 4.150.0
       '@microsoft/1ds-core-js':
         specifier: 3.2.13
         version: 3.2.13(tslib@2.8.1)
       '@microsoft/1ds-post-js':
         specifier: 3.2.13
         version: 3.2.13(tslib@2.8.1)
+      '@vscode/diff':
+        specifier: 0.0.2-175
+        version: 0.0.2-175
       '@vscode/iconv-lite-umd':
         specifier: 0.7.1
         version: 0.7.1
@@ -57,35 +54,35 @@ importers:
         specifier: 1.0.23
         version: 1.0.23
       '@xterm/addon-clipboard':
-        specifier: 0.3.0-beta.303
-        version: 0.3.0-beta.303(@xterm/xterm@6.1.0-beta.304)
+        specifier: 0.3.0-beta.335
+        version: 0.3.0-beta.335(@xterm/xterm@6.1.0-beta.337)
       '@xterm/addon-image':
-        specifier: 0.10.0-beta.301
-        version: 0.10.0-beta.301(@xterm/xterm@6.1.0-beta.304)
+        specifier: 0.10.0-beta.332
+        version: 0.10.0-beta.332(@xterm/xterm@6.1.0-beta.337)
       '@xterm/addon-ligatures':
-        specifier: 0.11.0-beta.301
-        version: 0.11.0-beta.301(@xterm/xterm@6.1.0-beta.304)
+        specifier: 0.11.0-beta.331
+        version: 0.11.0-beta.331(@xterm/xterm@6.1.0-beta.337)
       '@xterm/addon-progress':
-        specifier: 0.3.0-beta.301
-        version: 0.3.0-beta.301(@xterm/xterm@6.1.0-beta.304)
+        specifier: 0.3.0-beta.331
+        version: 0.3.0-beta.331(@xterm/xterm@6.1.0-beta.337)
       '@xterm/addon-search':
-        specifier: 0.17.0-beta.301
-        version: 0.17.0-beta.301(@xterm/xterm@6.1.0-beta.304)
+        specifier: 0.17.0-beta.331
+        version: 0.17.0-beta.331(@xterm/xterm@6.1.0-beta.337)
       '@xterm/addon-serialize':
-        specifier: 0.15.0-beta.301
-        version: 0.15.0-beta.301(@xterm/xterm@6.1.0-beta.304)
+        specifier: 0.15.0-beta.331
+        version: 0.15.0-beta.331(@xterm/xterm@6.1.0-beta.337)
       '@xterm/addon-unicode11':
-        specifier: 0.10.0-beta.301
-        version: 0.10.0-beta.301(@xterm/xterm@6.1.0-beta.304)
+        specifier: 0.10.0-beta.331
+        version: 0.10.0-beta.331(@xterm/xterm@6.1.0-beta.337)
       '@xterm/addon-webgl':
-        specifier: 0.20.0-beta.300
-        version: 0.20.0-beta.300(@xterm/xterm@6.1.0-beta.304)
+        specifier: 0.20.0-beta.330
+        version: 0.20.0-beta.330(@xterm/xterm@6.1.0-beta.337)
       '@xterm/headless':
-        specifier: 6.1.0-beta.303
-        version: 6.1.0-beta.303
+        specifier: 6.1.0-beta.335
+        version: 6.1.0-beta.335
       '@xterm/xterm':
-        specifier: 6.1.0-beta.304
-        version: 6.1.0-beta.304
+        specifier: 6.1.0-beta.337
+        version: 6.1.0-beta.337
       bindings:
         specifier: 1.5.0
         version: 1.5.0
@@ -120,8 +117,8 @@ importers:
         specifier: 1.0.4
         version: 1.0.4
       node-addon-api:
-        specifier: 6.1.0
-        version: 6.1.0
+        specifier: 7.1.0
+        version: 7.1.0
       tar:
         specifier: 7.5.22
         version: 7.5.22
@@ -141,8 +138,8 @@ importers:
         specifier: 3.1.0
         version: 3.1.0
       vscode-textmate:
-        specifier: 9.3.2
-        version: 9.3.2
+        specifier: 9.4.1
+        version: 9.4.1
       ws:
         specifier: 8.21.0
         version: 8.21.0
@@ -247,8 +244,8 @@ packages:
   '@deepseek-ai/schemastery@3.18.2':
     resolution: {integrity: sha512-njDtZsznjYxok7KLLlHOPyuv2efdWVbSflAHgztSfbMsg+CVraEoRe2DjOCgClYv3ZCSm7WXoaUkbB/+RY7tWQ==}
 
-  '@devcontainers/cli@0.88.0':
-    resolution: {integrity: sha512-sMkruPy/icfov20mdQh2EjFYZogxvMEZptDEvg5/eMBIUOr2xr+8wlsI7nvDR6EJxoBjqoasXqgRGbiMqbaJ1w==}
+  '@devcontainers/cli@0.91.0':
+    resolution: {integrity: sha512-KrrvqwpODvEakJhoXweaAkoMG3+NZilboT4e4SQTf6dxVXLeiyLDKupnEtUMaVe1FJXHO4Yme7TTjqxskSOucg==}
     engines: {node: '>=20.0.0'}
     hasBin: true
 
@@ -263,10 +260,6 @@ packages:
   '@isaacs/fs-minipass@4.0.1':
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
     engines: {node: '>=18.0.0'}
-
-  '@jinsiyu/dshcs-cpu-features@0.0.10':
-    resolution: {integrity: sha512-mINmievgtq+3c6Qa7hlH/DU3a+pn6Nt5fV0ZN3JErvEBpMqQ3GPPYLEwiGvwp2h7xOER3moJEqfh5lguLieXzw==}
-    engines: {node: '>=10.0.0'}
 
   '@jinsiyu/dshcs-kerberos-linux-arm64@2.1.1-dshcs.1':
     resolution: {integrity: sha512-hmUkHEShd74IWSgs6PX06U27cvkn6kQCxN/tTwBZCU4tUF8y3gG5cGy2D7HCx8+E1FyJTUiPCp5FbHm3VDhMYg==}
@@ -292,16 +285,12 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@jinsiyu/dshcs-node-pty@1.2.0-beta.18':
-    resolution: {integrity: sha512-pG9mc344SrO5PnqGIUlEfX7lyqYVQnKermR3iIZgG69YnytFeOFy+hh9vS3E0FFM16b0T5DL2cMy6e+h01jEQA==}
+  '@jinsiyu/dshcs-node-pty@1.2.0-beta.19':
+    resolution: {integrity: sha512-E7FPG5FtcpmJz2LeOQ0lPhgl2Uqkf95ENjGJdXEDrP3FzSULqqJV4LCutb4lSh1hqUpg1HfSlpahph2aFWeViw==}
 
   '@jinsiyu/dshcs-parcel-watcher@2.5.6':
     resolution: {integrity: sha512-BJyewgCAwxAQ6EsEPRLO0iIe3TuVGcDynQyGr7mUllg/dYDv1LJb6dACc7y8vnlbSsEX7f7FJ4G1t1HajjRSjQ==}
     engines: {node: '>= 10.0.0'}
-
-  '@jinsiyu/dshcs-ssh2@1.17.0':
-    resolution: {integrity: sha512-yArgu9z30vy3J6ZLV841lgQvEyjqR+c3zU/Ly7Myv3d2PmOm2oiHvcUzq67K4isUpl4xVNVXf+NNHHX5dbwbQQ==}
-    engines: {node: '>=10.16.0'}
 
   '@jinsiyu/dshcs-vscode-deviceid-linux-arm64@0.1.5':
     resolution: {integrity: sha512-ToGZlQv1ndT3MXcB2V/9Q9OJsLdwn/kXbGwomZPQ7/5B6imz83UU4kCJSRduQYpFObG6GVcxk8GU1mYVRsToPw==}
@@ -351,8 +340,8 @@ packages:
     resolution: {integrity: sha512-vjLw2Uz2W3K6qVT6BNg5L+5HeQvC+aif5gxBToI7pWXSOkOMkeI53xBKK6DrtkeaGHsWAaaKUdVQse1zdXDt4Q==}
     engines: {node: '>=22.15.0'}
 
-  '@jinsiyu/dshcs-vscode-server@4.146.0':
-    resolution: {integrity: sha512-laYsgCQKyGMxY8CFmrgeEToMeNXDLwcr1xBG5/UdcV1Eb7mFoqReXE6oAt4l4fs5SGzu+vMwhTPCe2VUgspFoA==}
+  '@jinsiyu/dshcs-vscode-server@4.150.0':
+    resolution: {integrity: sha512-scCjXf/EQoNM3vKdW4PwfBRFE/c1kCdYIVi6NMwkNQfKy87dKJET5GNB2sW4RrkgR8cOoq8JwJSMzaks0LSM2g==}
 
   '@jinsiyu/dshcs-vscode-spdlog-linux-arm64@0.15.8':
     resolution: {integrity: sha512-UE5kMgw5l7tDYHVPjg6RuQ13wnhT4Md5PdJPYYNMaH8sjNoGUEAThybg+KwHILGK6KpQRfZ/Fu5kqcG11/EC0g==}
@@ -535,6 +524,9 @@ packages:
     resolution: {integrity: sha512-VyMVKRrpHTT8PnotUeV8L/mDaMwD5DaAKCFLP73zAqAtvF0FCqky+Ki7BYbFCYQmqFyTe9316Ed5zS70QUR9eg==}
     engines: {node: '>= 10'}
 
+  '@vscode/diff@0.0.2-175':
+    resolution: {integrity: sha512-+xoGa66rvn6WQ3VHkOyvBx4g3ltdW0h/mkYvsLVOAIHdozO7BGO6+hvlOIBSC8uBAB6yBPkqvn0IlLcaxhzUFg==}
+
   '@vscode/iconv-lite-umd@0.7.1':
     resolution: {integrity: sha512-tK6k0DXFHW7q5+GGuGZO+phpAqpxO4WXl+BLc/8/uOk3RsM2ssAL3CQUQDb1TGfwltjsauhN6S4ghYZzs4sPFw==}
 
@@ -553,72 +545,62 @@ packages:
     resolution: {integrity: sha512-Ywk6vXC81nUHvc9WX3uFJG/UHFLXDYJgNeUVirBLJGvmchXHdapsGeAYclNqO1thQLmykmJhSouIZV+JJS8o1A==}
     hasBin: true
 
-  '@xterm/addon-clipboard@0.3.0-beta.303':
-    resolution: {integrity: sha512-AVw9y9f50uVcI1/LIzp4vkQzPXiRad8SFHjqo33kg7wWL4jes+Z/08jWDBLGvNfYNGhmElp9H2cg/ITErex55g==}
+  '@xterm/addon-clipboard@0.3.0-beta.335':
+    resolution: {integrity: sha512-LVuJcdUTMxzT9oWj5IrAaVe33pveD04izzIM5g3ny4pgbz0Csffn6qVmZ5SnwfJ08fp/0wDxRwnpcsd7cTpZBA==}
     peerDependencies:
-      '@xterm/xterm': ^6.1.0-beta.304
+      '@xterm/xterm': ^6.1.0-beta.337
 
-  '@xterm/addon-image@0.10.0-beta.301':
-    resolution: {integrity: sha512-PJZL4GlQ1ReIgbffFMaOAFxc3wOit21/G2UEM82RpH3hNHjn6MH8ilz3ToDeBjYuOqU7ienBaeIuMbNktX4/HA==}
+  '@xterm/addon-image@0.10.0-beta.332':
+    resolution: {integrity: sha512-9Ny3X2w41hTnr4pTraV0PkwhS4rEtUR6UkbBWJCu22pngzoSb7RdLDDi221aacsIKiKtQwQCIDVq3m6wGhw9Mg==}
     peerDependencies:
-      '@xterm/xterm': ^6.1.0-beta.304
+      '@xterm/xterm': ^6.1.0-beta.337
 
-  '@xterm/addon-ligatures@0.11.0-beta.301':
-    resolution: {integrity: sha512-8F3D/DHbi3W+ool0xIV90paDGJYqUU/SQ9Pdltgx2nw9QFFgjtq+OscXANhrNhDzIU80p2GCnwV0jW+a6Dal0w==}
+  '@xterm/addon-ligatures@0.11.0-beta.331':
+    resolution: {integrity: sha512-RZjGMHwraIB/fZEZOrhtUYxvJobGQGBEY3ao/hbi5oxwGfQoUlX6PaFTUN3KCX+zFBDgpvq70kK53wyTzcnXVQ==}
     engines: {node: '>8.0.0'}
     peerDependencies:
-      '@xterm/xterm': ^6.1.0-beta.304
+      '@xterm/xterm': ^6.1.0-beta.337
 
-  '@xterm/addon-progress@0.3.0-beta.301':
-    resolution: {integrity: sha512-9V04P0yncSSOZTgNvlEo6D3xiaHxALqoxEgQqgGhf20mj2eOQE0sfVPRMtO6wJwi4uI2viORUkBuiYBObvif3g==}
+  '@xterm/addon-progress@0.3.0-beta.331':
+    resolution: {integrity: sha512-4PylaZeZnBeJmTLFZ76DAF/hmUW8kk0igYhDvgeVpLV5no/ud+hmtXXOFAC7BrtE5ltkW9fFjItm+cHXTj13+A==}
     peerDependencies:
-      '@xterm/xterm': ^6.1.0-beta.304
+      '@xterm/xterm': ^6.1.0-beta.337
 
-  '@xterm/addon-search@0.17.0-beta.301':
-    resolution: {integrity: sha512-Dj8q+p2/5c4fcS4hag6QaXngxstnc4DdzREN/IhpGxz5a1JpW/3FnF9/JE1P1wvNLp9fApgGmZqBMW4xCF6HKg==}
+  '@xterm/addon-search@0.17.0-beta.331':
+    resolution: {integrity: sha512-oYdFS2BXVXzwosRJ9kf9niHABDaLBBk2YgAmCyYz3gQgqXb5omgQH2NcBESc1qqf0G5SzJRWTcFaNWE7aakd6A==}
     peerDependencies:
-      '@xterm/xterm': ^6.1.0-beta.304
+      '@xterm/xterm': ^6.1.0-beta.337
 
-  '@xterm/addon-serialize@0.15.0-beta.301':
-    resolution: {integrity: sha512-zWT0Sy5GCSTnarAXRiicu3XYHgam8DPtpkWfSLPME+A3s7U1A6Jy+ZATt8vMkatyeVOPI0GICYRuQJLZVgnVow==}
+  '@xterm/addon-serialize@0.15.0-beta.331':
+    resolution: {integrity: sha512-UQL26TFwWulbhrvdLE21hx32hju5B6B9tTihqvd1XwfB7Fbje459/gC2Eha2Dane7YU+SZ+PIcsloA5zd4AwnQ==}
     peerDependencies:
-      '@xterm/xterm': ^6.1.0-beta.304
+      '@xterm/xterm': ^6.1.0-beta.337
 
-  '@xterm/addon-unicode11@0.10.0-beta.301':
-    resolution: {integrity: sha512-SS5BzfbvfFIikE4xZFAtHu6n0Kl5R1ZCPx41RL2WULLSE+HFo/WmYee53tMxNK/QUjpcQWepeVB7HebCPhHnig==}
+  '@xterm/addon-unicode11@0.10.0-beta.331':
+    resolution: {integrity: sha512-GW2EOP+4+ZXQS/KfTgriP2QxDOSMe9ffnEkq7tgIwAfiTUcE3X/oxn6wBNdyxuM/5mLyK7wzi1O8ycV83yAYPw==}
     peerDependencies:
-      '@xterm/xterm': ^6.1.0-beta.304
+      '@xterm/xterm': ^6.1.0-beta.337
 
-  '@xterm/addon-webgl@0.20.0-beta.300':
-    resolution: {integrity: sha512-BJQiOx8I+zz2woe+/E9nWprRRPevo9slPgyOd43E8o18aG307ccsyaTJoIbSu99uqfDoVLWDRLTy91ZXTFsdig==}
+  '@xterm/addon-webgl@0.20.0-beta.330':
+    resolution: {integrity: sha512-gcxemutOlpGCEnxZckSwR8oZ/twZXrcQw6N3aRcDVrPguIMr9YvrzegfllCo4WxRnOc4gWkHhjD1toX3emug3A==}
     peerDependencies:
-      '@xterm/xterm': ^6.1.0-beta.304
+      '@xterm/xterm': ^6.1.0-beta.337
 
-  '@xterm/headless@6.1.0-beta.303':
-    resolution: {integrity: sha512-FjPRg5OF0UdloypPRZcUdtpxaxYKk7FdNArgpOaedoj7UWzinB+THZyEY7t6QHRR5bjcbz7B7s4vX0Zo5LT6aw==}
+  '@xterm/headless@6.1.0-beta.335':
+    resolution: {integrity: sha512-3/hfyBw8B67K1x0yy7R6H8oodJgleTxCpuc57Ulwb5YLNc7kF6yMJF8ig/tk4vZilRzdSmoh1xFvwbBjgnU6hg==}
 
-  '@xterm/xterm@6.1.0-beta.304':
-    resolution: {integrity: sha512-Wq9d4qFYslYQBIan+riXotdyurtREc6v+HWdAwV6Y2JSDI9eJ1dkWm/fzYb2rCGgGnM3baiYuSK4Z6OLNKLzDw==}
+  '@xterm/xterm@6.1.0-beta.337':
+    resolution: {integrity: sha512-zstczNBAT/FaaWzCCoLx3DavRcAW0ndK7g/Y0893nPvZwWmjMU8WeuqJYqMRVommGwv1KRoxdlOOt0KukxHadA==}
 
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
     engines: {node: '>= 14'}
-
-  asn1@0.2.6:
-    resolution: {integrity: sha512-ix/FxPn0MDjeyJ7i/yoHGFt/EX6LyNbxSEhPPXODPL+KB0VPk86UYfL0lMdy+KCnv+fmvIzySwaK5COwqVbWTQ==}
-
-  bcrypt-pbkdf@1.0.2:
-    resolution: {integrity: sha512-qeFIXtP4MSoi6NLqO12WfqARWWuCKi2Rn/9hJLEmtB5yTNr9DqFWkJRCf2qShWzPeAMRnOgCrq0sg/KLv5ES9w==}
 
   bindings@1.5.0:
     resolution: {integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==}
 
   buffer-crc32@0.2.13:
     resolution: {integrity: sha512-VO9Ht/+p3SN7SKWqcrgEzjGbRSJYTx+Q1pTQC0wrWqHx0vpJraQ6GtHx8tvcg1rlK1byhU5gccxgOgj7B0TDkQ==}
-
-  buildcheck@0.0.7:
-    resolution: {integrity: sha512-lHblz4ahamxpTmnsk+MNTRWsjYKv965MwOrSJyeD588rR3Jcu7swE+0wN5F+PbL5cjgu/9ObkhfzEPuofEMwLA==}
-    engines: {node: '>=10.0.0'}
 
   chownr@3.0.0:
     resolution: {integrity: sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==}
@@ -719,18 +701,12 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  nan@2.28.0:
-    resolution: {integrity: sha512-fTsDz99OTq2sVePhGdp4qQhggZFtKr64ZNVyVajRKtMOkJxYekplBh577PiJB12v/D3s2E5cGtOI45LWp6rnLQ==}
-
   node-addon-api@6.1.0:
     resolution: {integrity: sha512-+eawOlIgy680F0kBzPUNFhMZGtJ1YmqM6l4+Crf4IkImjYrO/mqPwRMh352g23uIaQKFItcQ64I7KMaJxHgAVA==}
 
   node-addon-api@7.1.0:
     resolution: {integrity: sha512-mNcltoe1R8o7STTegSOHdnJNN7s5EUvhoS7ShnTHDyOSd+8H+UdWODq6qSv67PjC8Zc5JRT8+oLAMCr0SIXw7g==}
     engines: {node: ^16 || ^18 || >= 20}
-
-  node-addon-api@7.1.1:
-    resolution: {integrity: sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ==}
 
   node-addon-api@8.9.2:
     resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
@@ -746,9 +722,6 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
-
-  safer-buffer@2.1.2:
-    resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
 
   shell-quote@1.10.0:
     resolution: {integrity: sha512-w1aiOKwKuRgtwAReIIj89puqg+I7GvX4IbLrvmhXbzQsj1+Zwi4VO3+fa6ZF91TWSjIxoEkKnMeHcLEODK5ZXA==}
@@ -777,9 +750,6 @@ packages:
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
-  tweetnacl@0.14.5:
-    resolution: {integrity: sha512-KXXFFdAbFXY4geFIwoyNK+f5Z1b7swfXABfL7HXCmoIWMKU3dmS26672A4EeQtDzLKy7SXmfBu51JolvEKwtGA==}
-
   typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
@@ -804,8 +774,8 @@ packages:
     resolution: {integrity: sha512-pqtN65VC1jRLawfluX4Y80MMG0DHJydWhe5ZwMHewZD6sys4LbU6lHwFAHxeuaVE6Y6+xZOtAw+9hvq7/0ejkg==}
     engines: {node: '>=8'}
 
-  vscode-textmate@9.3.2:
-    resolution: {integrity: sha512-n2uGbUcrjhUEBH16uGA0TvUfhWwliFZ1e3+pTjrkim1Mt7ydB41lV08aUvsi70OlzDWp6X7Bx3w/x3fAXIsN0Q==}
+  vscode-textmate@9.4.1:
+    resolution: {integrity: sha512-E783VjU3LhOf9CPCZno+lL/zLtLJzFCBaCXobHiOW1Z6PdWeW0RQy3StXtuEUWyklSbXj2e623EOe7utDmQGOg==}
 
   ws@8.21.0:
     resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
@@ -845,7 +815,7 @@ snapshots:
       '@deepseek-ai/cosmokit': 1.8.3
       '@standard-schema/spec': 1.1.0
 
-  '@devcontainers/cli@0.88.0': {}
+  '@devcontainers/cli@0.91.0': {}
 
   '@hpke/common@1.10.1': {}
 
@@ -856,11 +826,6 @@ snapshots:
   '@isaacs/fs-minipass@4.0.1':
     dependencies:
       minipass: 7.1.3
-
-  '@jinsiyu/dshcs-cpu-features@0.0.10':
-    dependencies:
-      buildcheck: 0.0.7
-      nan: 2.28.0
 
   '@jinsiyu/dshcs-kerberos-linux-arm64@2.1.1-dshcs.1':
     dependencies:
@@ -886,15 +851,15 @@ snapshots:
       node-addon-api: 6.1.0
     optional: true
 
-  '@jinsiyu/dshcs-node-pty@1.2.0-beta.18':
+  '@jinsiyu/dshcs-node-pty@1.2.0-beta.19':
     dependencies:
-      node-addon-api: 7.1.1
+      node-addon-api: 7.1.0
 
   '@jinsiyu/dshcs-parcel-watcher@2.5.6':
     dependencies:
       detect-libc: 2.1.2
       is-glob: 4.0.3
-      node-addon-api: 7.1.1
+      node-addon-api: 7.1.0
       picomatch: 4.0.7
     optionalDependencies:
       '@parcel/watcher-android-arm64': 2.5.6
@@ -910,14 +875,6 @@ snapshots:
       '@parcel/watcher-win32-arm64': 2.5.6
       '@parcel/watcher-win32-ia32': 2.5.6
       '@parcel/watcher-win32-x64': 2.5.6
-
-  '@jinsiyu/dshcs-ssh2@1.17.0':
-    dependencies:
-      asn1: 0.2.6
-      bcrypt-pbkdf: 1.0.2
-    optionalDependencies:
-      cpu-features: '@jinsiyu/dshcs-cpu-features@0.0.10'
-      nan: 2.28.0
 
   '@jinsiyu/dshcs-vscode-deviceid-linux-arm64@0.1.5':
     dependencies:
@@ -945,7 +902,7 @@ snapshots:
 
   '@jinsiyu/dshcs-vscode-fs-copyfile@2.0.0':
     dependencies:
-      node-addon-api: 7.1.1
+      node-addon-api: 7.1.0
 
   '@jinsiyu/dshcs-vscode-native-watchdog-linux-arm64@1.4.6':
     optional: true
@@ -973,7 +930,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@jinsiyu/dshcs-vscode-server@4.146.0': {}
+  '@jinsiyu/dshcs-vscode-server@4.150.0': {}
 
   '@jinsiyu/dshcs-vscode-spdlog-linux-arm64@0.15.8':
     dependencies:
@@ -1124,6 +1081,8 @@ snapshots:
 
   '@tootallnate/once@3.0.1': {}
 
+  '@vscode/diff@0.0.2-175': {}
+
   '@vscode/iconv-lite-umd@0.7.1': {}
 
   '@vscode/ripgrep-universal@1.18.0': {}
@@ -1139,61 +1098,51 @@ snapshots:
 
   '@vscode/vscode-languagedetection@1.0.23': {}
 
-  '@xterm/addon-clipboard@0.3.0-beta.303(@xterm/xterm@6.1.0-beta.304)':
+  '@xterm/addon-clipboard@0.3.0-beta.335(@xterm/xterm@6.1.0-beta.337)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.304
+      '@xterm/xterm': 6.1.0-beta.337
 
-  '@xterm/addon-image@0.10.0-beta.301(@xterm/xterm@6.1.0-beta.304)':
+  '@xterm/addon-image@0.10.0-beta.332(@xterm/xterm@6.1.0-beta.337)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.304
+      '@xterm/xterm': 6.1.0-beta.337
 
-  '@xterm/addon-ligatures@0.11.0-beta.301(@xterm/xterm@6.1.0-beta.304)':
+  '@xterm/addon-ligatures@0.11.0-beta.331(@xterm/xterm@6.1.0-beta.337)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.304
+      '@xterm/xterm': 6.1.0-beta.337
       lru-cache: 11.5.2
       opentype.js: 2.0.0
 
-  '@xterm/addon-progress@0.3.0-beta.301(@xterm/xterm@6.1.0-beta.304)':
+  '@xterm/addon-progress@0.3.0-beta.331(@xterm/xterm@6.1.0-beta.337)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.304
+      '@xterm/xterm': 6.1.0-beta.337
 
-  '@xterm/addon-search@0.17.0-beta.301(@xterm/xterm@6.1.0-beta.304)':
+  '@xterm/addon-search@0.17.0-beta.331(@xterm/xterm@6.1.0-beta.337)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.304
+      '@xterm/xterm': 6.1.0-beta.337
 
-  '@xterm/addon-serialize@0.15.0-beta.301(@xterm/xterm@6.1.0-beta.304)':
+  '@xterm/addon-serialize@0.15.0-beta.331(@xterm/xterm@6.1.0-beta.337)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.304
+      '@xterm/xterm': 6.1.0-beta.337
 
-  '@xterm/addon-unicode11@0.10.0-beta.301(@xterm/xterm@6.1.0-beta.304)':
+  '@xterm/addon-unicode11@0.10.0-beta.331(@xterm/xterm@6.1.0-beta.337)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.304
+      '@xterm/xterm': 6.1.0-beta.337
 
-  '@xterm/addon-webgl@0.20.0-beta.300(@xterm/xterm@6.1.0-beta.304)':
+  '@xterm/addon-webgl@0.20.0-beta.330(@xterm/xterm@6.1.0-beta.337)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.304
+      '@xterm/xterm': 6.1.0-beta.337
 
-  '@xterm/headless@6.1.0-beta.303': {}
+  '@xterm/headless@6.1.0-beta.335': {}
 
-  '@xterm/xterm@6.1.0-beta.304': {}
+  '@xterm/xterm@6.1.0-beta.337': {}
 
   agent-base@7.1.4: {}
-
-  asn1@0.2.6:
-    dependencies:
-      safer-buffer: 2.1.2
-
-  bcrypt-pbkdf@1.0.2:
-    dependencies:
-      tweetnacl: 0.14.5
 
   bindings@1.5.0:
     dependencies:
       file-uri-to-path: 1.0.0
 
   buffer-crc32@0.2.13: {}
-
-  buildcheck@0.0.7: {}
 
   chownr@3.0.0: {}
 
@@ -1273,14 +1222,10 @@ snapshots:
 
   ms@2.1.3: {}
 
-  nan@2.28.0: {}
-
-  node-addon-api@6.1.0: {}
-
-  node-addon-api@7.1.0:
+  node-addon-api@6.1.0:
     optional: true
 
-  node-addon-api@7.1.1: {}
+  node-addon-api@7.1.0: {}
 
   node-addon-api@8.9.2:
     optional: true
@@ -1290,8 +1235,6 @@ snapshots:
   pend@1.2.0: {}
 
   picomatch@4.0.7: {}
-
-  safer-buffer@2.1.2: {}
 
   shell-quote@1.10.0: {}
 
@@ -1322,8 +1265,6 @@ snapshots:
 
   tslib@2.8.1: {}
 
-  tweetnacl@0.14.5: {}
-
   typescript@6.0.3: {}
 
   undici@7.29.1: {}
@@ -1336,7 +1277,7 @@ snapshots:
 
   vscode-regexpp@3.1.0: {}
 
-  vscode-textmate@9.3.2: {}
+  vscode-textmate@9.4.1: {}
 
   ws@8.21.0: {}
 

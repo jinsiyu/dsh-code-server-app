@@ -479,7 +479,7 @@ seq,并且 `/sync` 回应里带 `lastSeq`(高水位),扩展据此自查游标是
   (客户端半部与提问面板都是入库的手写源码 —— 整条链上**没有任何构建步骤**)。
 
 > 本机(BM: Windows 11 ARM64)实测:树/依赖全链路是"平台子包直挂插件依赖"供给 ——
-> 树包 `@jinsiyu/dshcs-vscode-server`(当前 4.146.0,tgz 约 70 MB)、纯 JS 内部依赖与 6 个平台无关
+> 树包 `@jinsiyu/dshcs-vscode-server`(当前 4.150.0,tgz 约 59 MB)、纯 JS 内部依赖与 4 个平台无关
 > 重打包包直接进插件 `dependencies`、8 个平台专属重打包包按 win32-arm64/x64 进
 > `optionalDependencies`(包自带 os/cpu 自动选),原始名字由 `lib/native.js` 补 junction 还原
 > → healthz 200 → 停止 → 回收全链路验证。
@@ -491,7 +491,7 @@ seq,并且 `/sync` 回应里带 `lastSeq`(高水位),扩展据此自查游标是
 cd C:\Users\User\Desktop\dsh-code-server-app
 pnpm install             # 开发依赖只剩 1 个(@deepseek-ai/schemastery);allowBuilds 已显式声明 → 不执行任何 postinstall
 pnpm run vendor:check    # 可选:查看内置 VS Code 树版本 vs code-server 最新版
-pnpm run vendor:vscode                            # ① 生成 vendor/vscode(精简 VS Code 树,≈206MB)
+pnpm run vendor:vscode                            # ① 生成 vendor/vscode(精简 VS Code 树,≈169MB)
 pnpm run repack:build -- --target win32-arm64,win32-x64 --pack   # ② 统一脚本产出全部子包(见下表)
 pnpm run publish:repacks                         # ③ 发布全部 @jinsiyu/* 子包(默认 dist-tag = next)
 pnpm pack                                        # ④ → dsh-code-server-app-<version>.tgz
@@ -527,7 +527,7 @@ pnpm run promote -- <version>
 | 子包 | 内容 | os/cpu |
 |---|---|---|
 | `@jinsiyu/dshcs-vscode-server@<code-server 版本>` | 精简 VS Code 树(`lib/vscode` + `out/browser` + `src/browser`,**不含** code-server 的 `out/node` 与 136 个运行时依赖) | 平台无关 |
-| `@jinsiyu/dshcs-<名字>[-win32-<arch>]` ×15 | VS Code 内部依赖里需要构建的原生包(node-pty / @vscode/sqlite3 / kerberos / ssh2 / spdlog / …) | 平台专属带 os/cpu |
+| `@jinsiyu/dshcs-<名字>[-win32-<arch>]` ×13 | VS Code 内部依赖里需要构建的原生包(node-pty / @vscode/sqlite3 / kerberos / spdlog / @parcel/watcher / …) | 平台专属带 os/cpu |
 | `lib/vendored.json`(**不是包**) | 「原名 → 重打包子包」表,随插件发布;运行时由 `lib/native.js` 据此补 junction。0.3.45 起**不再产出平台聚合包** | — |
 
 > argon2 已随 code-server 服务层一起移除(0.2.0):`auth` 固定 `none`,需要对外访问请用 `serve: dsh`。
@@ -535,12 +535,12 @@ pnpm run promote -- <version>
 | 目标 | 命令 |
 |---|---|
 | **打最新版(上游 code-server 发行版)** | `pnpm run vendor:latest`(= `--force`):从 registry 取 `code-server@latest` 的树到 `vendor/vscode`;之后**必须**重跑 `repack:build` 并重发全部子包 |
-| **指定版本** | `pnpm run vendor:vscode -- --version 4.146.0` |
+| **指定版本** | `pnpm run vendor:vscode -- --version 4.150.0` |
 | **从已装好的树快照** | `pnpm run vendor:vscode -- --from <code-server 目录>`(秒级) |
 | **开发期让树可直接跑** | `pnpm run vendor:vscode -- --dev-links`(额外把 `lib/vscode/node_modules` 用 junction 补上) |
 | **完整重打子包** | `pnpm run repack:build -- --target win32-arm64,win32-x64 --pack`(不给 `--from` 会自动解包内部依赖 + 编译,耗时 —— 上游 4.146.0 起树里带的是 `pnpm-lock.yaml`,生成器按锁装;更早的树带 `npm-shrinkwrap.json`,走原来的 npm 分支)。`--target` 只决定**本次在这台机器上构建哪些目标**(原生包要现编,所以 Linux 目标在 Linux 机器或 `repacks.yml` 的 Linux 腿上构建);产品覆盖哪些目标、每模块在哪些目标上有子包,由 `scripts/repack-platforms.json` 决定 |
 | **只重打树包 + 依赖表** | `node scripts/vendor-repacks.mjs --reuse --target win32-arm64,win32-x64 --pack`(复用 `repack/build` 里已有的原生包,不重新分析源树;顺带重写 `lib/vendored.json` 与插件依赖表) |
-| **只重算依赖表(不建树/不打包)** | `node scripts/vendor-repacks.mjs --tables-only`(本机工具链编不出原生包时用:只重写 `lib/vendored.json` 与插件依赖表,树包与硬闸门交给 `repacks.yml` 的各目标腿)。4.146.0 那轮就是靠它先在 Windows 上算好表提交的 |
+| **只重算依赖表(不建树/不打包)** | `node scripts/vendor-repacks.mjs --tables-only`(本机工具链编不出原生包时用:只重写 `lib/vendored.json` 与插件依赖表,树包与硬闸门交给 `repacks.yml` 的各目标腿)。4.146.0 / 4.150.0 两轮都是靠它先在 Windows 上算好表提交的 |
 | **发布子包** | 推荐用 CI:`.github/workflows/repacks.yml`(Actions → repacks → Run workflow,勾 `publish`);本地等价命令 `pnpm run publish:repacks`(`--dry-run` 预览;`--only <子串>` 过滤;`--otp <code>` / `--limit N` 应对 2FA;默认跳过已存在的版本,可反复重跑) |
 | **发布插件本体** | `pnpm run publish:plugin`(发布**已验证过的那份 tarball**,不会重新打包;默认 dist-tag = `next`) |
 | **推进 latest** | `pnpm run promote -- <version>`(用户重启确认无误后;`--dry-run` 先看当前标签) |
@@ -563,7 +563,7 @@ pnpm run watch:upstream                    # 同上,但会先过 pnpm 的依赖�
 node scripts/watch-upstream.mjs --json     # 机器可读(DSH 会话内提醒解析这一份);人类输出转 stderr
 node scripts/watch-upstream.mjs --no-notify # 只报告、不发通知(回归 / 无人值守)
 node scripts/watch-upstream.mjs --fixture f.json # 用本地 JSON 当 registry 应答(离线)
-node scripts/watch-upstream.mjs --local 4.146.0  # 覆盖本地基线试算(不读 vendor/)
+node scripts/watch-upstream.mjs --local 4.150.0  # 覆盖本地基线试算(不读 vendor/)
 node scripts/test-upstream-watch.mjs       # 回归(离线、不发通知)
 ```
 
@@ -861,8 +861,8 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
 - VS Code 内部依赖里**纯 JS 的部分**(37 个:xterm / katex / typescript / ws / tar / @hpke/core / libsodium-wrappers …)也写在插件
   `dependencies`,由 pnpm 装到 profile 的 `node_modules`(hoisted);
 - **二进制部分**全部由 `@jinsiyu/dshcs-*` 子包提供,且**直接挂在插件依赖上**(0.3.45 起):
-  平台无关的 6 个(`node-pty` / `ssh2` / `cpu-features` / `@parcel/watcher` /
-  `@vscode/fs-copyfile` / `@vscode/proxy-agent`)写进插件 `dependencies`(真名);
+  平台无关的 4 个(`node-pty` / `@parcel/watcher` / `@vscode/fs-copyfile` /
+  `@vscode/proxy-agent`)写进插件 `dependencies`(真名);
   平台专属的 8 个(`@vscode/sqlite3` / `spdlog` / `kerberos` / `deviceid` / `native-watchdog` /
   `windows-registry` / `windows-process-tree` / `windows-ca-certs`)**按 `scripts/repack-platforms.json`
   里每模块的 `targets`** 写进 `optionalDependencies`(真名 + 包自带 os/cpu)→ 一条命令自动选对架构。
@@ -871,7 +871,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
   **原始名字**由 `lib/native.js` 运行时补 junction 还原(见下「运行时布局自愈」);
 - 因此依赖图里**没有任何带 pre/install/postinstall 或 binding.gyp 的包** →
   不需要 profile 的 `allowBuilds`、不执行任何构建、**使用者机器不需要 C++ 工具链**;
-- **升级插件不再重下树**:树包版本按上游 code-server 版本缓存,pnpm 直接复用(约 70MB,解包 ≈206MB)。
+- **升级插件不再重下树**:树包版本按上游 code-server 版本缓存,pnpm 直接复用(约 59MB,解包 ≈169MB)。
 
 ### 安装机制(为什么这样设计)
 
@@ -912,17 +912,20 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
      (如内置 TS 扩展找 `<ext>/../node_modules/typescript/lib/tsserver.js`)否则会报
      「VS Code's tsserver was deleted by another application…」(1.136.1 实测)。
   3. `ensureExcludedModuleStubs()`:给**被整树排除、却被上游静态 import** 的依赖补一个最小占位包。
-     目前只有 `@github/copilot-sdk`(VS Code 1.146 起 `server-main.js` 顶层就有
-     `import{CopilotClient,RuntimeConnection}from"@github/copilot-sdk"`,agent host 的证书命令用)。
-     占位包只让**解析**通过(导出这两个名字,构造即抛并说明原因),版本号取自树清单里的依赖范围;
+     目前只有 `@microsoft/copilot-sdk`(VS Code 1.150 起;1.146~1.149 那几轮叫 `@github/copilot-sdk`,
+     `server-main.js` 顶层一直静态 import `{CopilotClient,RuntimeConnection}`,agent host 的证书命令用;
+     agentHostMain.js 还多要一个 `createAttributedPermissionResult`,占位包一并导出)。
+     占位包只让**解析**通过(导出上述名字,构造/调用即抛并说明原因),版本号取自树清单里的依赖范围;
      真包若被谁装进同一位置(没有 `dshcsStub` 标记)则一律不动。
-     为什么不能干脆把真包装上:平台运行时包 `@github/copilot-sdk-<平台>` 解包 **187MB/98 文件**,
+     为什么不能干脆把真包装上:平台运行时包 `@microsoft/copilot-sdk-<平台>` 解包 **187MB/98 文件**,
      依赖链里还有带安装脚本的 `koffi` —— 这也是重打包脚本整树排除 Copilot 的原因。
   链接都指向包管理器装出来的真实包,树被重装后的断链会被自动清理重建;`envCheck` 按双锚点解析,
   并用 `NODE_PATH` 兜底 CJS。
 
-> **体积提示**:插件 tarball 约 **356KB**;`@jinsiyu/dshcs-vscode-server` 约 **70MB**(解包 ≈206MB);
-> 16 个原生包合计约 250MB。全部合计安装下载约 333MB。`vendor/` 与 `repack/` 都不入 git(见 `.gitignore`)。
+> **体积提示**(本机 win32-arm64 一次安装,56 个包逐个查 registry 实测):插件 tarball 约 **356KB**;
+> `@jinsiyu/dshcs-vscode-server` 约 **59MB**(解包 ≈169MB);8 个平台专属子包合计 42.5MB(解包 174.2MB),
+> 4 个平台无关子包 7.5MB(解包 27.1MB)。全部安装下载约 **149MB**、解包约 **520MB**。
+> `vendor/` 与 `repack/` 都不入 git(见 `.gitignore`)。
 
 > **从 ≤ 0.1.43 升级**:树包那时是 `@jinsiyu/dshcs-code-server`(全量 code-server,含 `out/node` 与
 > 136 个依赖),现已换成 `@jinsiyu/dshcs-vscode-server`(精简树);**旧包名与旧平台子包的回退已随
@@ -1023,7 +1026,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
 |---|---|---|---|
 | Node.js | **v24.x**(code-server 最新要求;本机 v24.13.1) | 必需 | 必需 |
 | npm / pnpm | npm 跟随 Node;pnpm 由 DSH 提供 | 必需(装依赖) | 必需 |
-| **MSVC 构建工具** | **VS Community 2026 + C++ 桌面负载** | ❌ 不需要 | 打包期需要(编译 16 个原生包) |
+| **MSVC 构建工具** | **VS Community 2026 + C++ 桌面负载** | ❌ 不需要 | 打包期需要(编译 14 个原生包) |
 | **VS Spectre 缓解库** | ARM64 与 **x86/x64** 各一份("MSVC v14x Spectre-mitigated libs") | ❌ 不需要 | 打包期需要(否则 MSB8040) |
 | Python | **3.13.x** | ❌ 不需要 | 打包期需要(node-gyp) |
 | node-gyp | **13.x**(旧版不识别 VS 2026) | ❌ 不需要 | 打包期需要 |
@@ -1064,7 +1067,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
 ### 升级 VS Code 树(上游 = code-server 发行版)
 
 - **打包期决定版本**:`pnpm run vendor:latest`(= `--force`)取 npm **最新版 code-server** 的树并重建 `vendor/vscode`;
-  也可 `pnpm run vendor:vscode -- --version 4.146.0` 或设 `DSHCS_CODE_SERVER_VERSION`。
+  也可 `pnpm run vendor:vscode -- --version 4.150.0` 或设 `DSHCS_CODE_SERVER_VERSION`。
   已有 `vendor/vscode` 时,不带 `--force`/`--version` 不会升级(日常 `pnpm pack` 是 no-op)。
   **源树优先级(0.2.13 修正)**:显式 `--from` 用给定树;显式 `--force`/`--version` **一定走 registry**
   —— 修正前它们会被"本机已有源树"抢走(`defaultSourceTree()` 先命中 `vendor/code-server` 或 profile 里的旧树),
@@ -1077,7 +1080,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
 - **换版本后重新出子包并发布**(全部由同一个脚本):
   1. `pnpm run repack:build -- --target win32-arm64,win32-x64 --pack` → 新的树包
      (`@jinsiyu/dshcs-vscode-server@<新版本>`)以及按新内部依赖重建的原生包
-     (脚本会把新的「纯 JS 直装集」写进插件 `dependencies`,并把 14 个重打包包按真名写进
+     (脚本会把新的「纯 JS 直装集」写进插件 `dependencies`,并把 12 个重打包包按真名写进
      `dependencies` / `optionalDependencies`、重写 `lib/vendored.json`);
   2. `pnpm run publish:repacks` → 发布;然后 bump 插件版本 → `pnpm pack` → 发布插件。
 - **上游换依赖管理器(4.146.0 起是 pnpm)**:`lib/vscode` 不再带 `npm-shrinkwrap.json`,改成
@@ -1089,18 +1092,23 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
   `minimumReleaseAge` 归零、`packageImportMethod: copy`),再校验**已锁定包的版本一个都没变**
   (集合增删合法:会多出 13 个 `@parcel/watcher-<平台>` 可选包),最后 `--frozen-lockfile` 安装。
   CI 的重打包腿因此要装 pnpm(`pnpm/action-setup`,版本取自 `packageManager`)。
+- **上游 4.150.0 又把 pnpm 布局从 hoisted 改成 isolated**:`node_modules` 里每个直接依赖变成指向
+  `.pnpm/` 的符号链接,而生成器的 `collect()` 只认真目录(`Dirent.isDirectory()` 对链接返回 false)
+  ⇒ isolated 下一个包都收不到(实测首次 `--tables-only` 直接 `TypeError` 崩在 `analyze()`)。
+  `normalizePnpmRoot()` 因此强制回 `nodeLinker: hoisted`:锁仍然逐包钉住版本,只改布局,
+  分析与产物的版本口径不变。
 - **上游把某个模块从依赖图里去掉时**:在 `scripts/repack-platforms.json` 的 **`dropped`** 里声明它 ——
   **不能只从 `modules` 里删**:生成器的「跨平台保留」会把「本次分析看不到的条目」从旧表原样复活
   (2026-09-30 丢 `koffi` 时实测)。`dropped` 两处都认(分析 + 保留分支),重跑一次即从
   `lib/vendored.json` 与插件依赖表里消失;`test-vendored-table.mjs` 有守卫断言它不会再出现。
-  例:`koffi` 只有 `@github/copilot-sdk`(已被 EXCLUDE 排除)依赖它,树里没有任何代码 import 它,
+  例:`koffi` 只有 `@microsoft/copilot-sdk`(已被 EXCLUDE 排除)依赖它,树里没有任何代码 import 它,
   而我们的重打包包本来也不含原生产物(`cnoke` 编译被 `allowScripts: false` 禁掉)⇒ 直接丢弃。
   另一例是 `@microsoft/mxc-sdk`:4.141.0 的树还直接依赖它,4.143.1 的上游清单与 `npm-shrinkwrap.json`
   里都已经没有、整树 grep 零命中 ⇒ 进 `dropped` 后插件依赖表与 `lib/vendored.json` 同时少一个 68MB 的包。
 - `productPath`(`<quality>-<commit>`,客户端 WS 路径的组成)**从 `lib/vscode/product.json` 现算**,
   升级树后无需改代码 —— 但也意味着切版本后必须重启 dsh web(路由在激活期注册)。
 - **不再有运行期自动升级**:不会在启动时联网取 latest;版本完全由内置产物决定。
-- 本机当前内置:`code-server@4.146.0` 的树(VS Code 1.146.0,`productPath=stable-9cc1033c…`)。
+- 本机当前内置:`code-server@4.150.0` 的树(VS Code 1.150.0,`productPath=stable-1728082c…`)。
 
 ### 树与安装位的解析路径
 
