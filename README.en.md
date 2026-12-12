@@ -928,7 +928,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
 ```
 
 Ready to use immediately — **no second step, no "Install environment", no install-guide modal**.
-The main package is only **~356KB** (the plugin's own code plus the launcher); everything else is dependencies:
+The main package is only **~362KB** (the plugin's own code plus the launcher); everything else is dependencies:
 
 - **the VS Code tree** (`lib/vscode` 205.9MB + `out/browser` + `src/browser`) is a **platform-independent package**
   `@jinsiyu/dshcs-vscode-server@<code-server version>` declared in the plugin's `dependencies`; it runs from
@@ -1001,7 +1001,7 @@ The main package is only **~356KB** (the plugin's own code plus the launcher); e
      the per-platform runtime package `@microsoft/copilot-sdk-<platform>` is **187MB / 98 files** unpacked
      and pulls `koffi` (install scripts) —
      the very reasons the repack excludes Copilot wholesale.
-> **Size note** (win32-arm64, 56 packages measured against the registry): the plugin tarball is **~356KB**;
+> **Size note** (win32-arm64, 56 packages measured against the registry): the plugin tarball is **~362KB**;
 > `@jinsiyu/dshcs-vscode-server` is **~59MB** (~169MB unpacked); the 8 platform-specific sub-packages add
 > 42.5MB (~174.2MB unpacked) and the 4 platform-independent ones 7.5MB (~27.1MB unpacked).
 > A full install downloads roughly **149MB** (~520MB unpacked). Neither `vendor/` nor `repack/` is committed to git (see `.gitignore`).
