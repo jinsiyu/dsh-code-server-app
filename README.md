@@ -922,7 +922,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
   链接都指向包管理器装出来的真实包,树被重装后的断链会被自动清理重建;`envCheck` 按双锚点解析,
   并用 `NODE_PATH` 兜底 CJS。
 
-> **体积提示**(本机 win32-arm64 一次安装,56 个包逐个查 registry 实测):插件 tarball 约 **362KB**;
+> **体积提示**(本机 win32-arm64 一次安装,56 个包逐个查 registry 实测):插件 tarball 约 **361KB**;
 > `@jinsiyu/dshcs-vscode-server` 约 **59MB**(解包 ≈170MB);8 个平台专属子包合计 42.5MB(解包 174.2MB),
 > 4 个平台无关子包 7.5MB(解包 27.1MB)。全部安装下载约 **150MB**、解包约 **523MB**。
 > `vendor/` 与 `repack/` 都不入 git(见 `.gitignore`)。
