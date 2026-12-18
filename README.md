@@ -479,7 +479,7 @@ seq,并且 `/sync` 回应里带 `lastSeq`(高水位),扩展据此自查游标是
   (客户端半部与提问面板都是入库的手写源码 —— 整条链上**没有任何构建步骤**)。
 
 > 本机(BM: Windows 11 ARM64)实测:树/依赖全链路是"平台子包直挂插件依赖"供给 ——
-> 树包 `@jinsiyu/dshcs-vscode-server`(当前 4.150.0,tgz 约 59 MB)、纯 JS 内部依赖与 4 个平台无关
+> 树包 `@jinsiyu/dshcs-vscode-server`(当前 4.151.0,tgz 约 59 MB)、纯 JS 内部依赖与 4 个平台无关
 > 重打包包直接进插件 `dependencies`、8 个平台专属重打包包按 win32-arm64/x64 进
 > `optionalDependencies`(包自带 os/cpu 自动选),原始名字由 `lib/native.js` 补 junction 还原
 > → healthz 200 → 停止 → 回收全链路验证。
@@ -491,7 +491,7 @@ seq,并且 `/sync` 回应里带 `lastSeq`(高水位),扩展据此自查游标是
 cd C:\Users\User\Desktop\dsh-code-server-app
 pnpm install             # 开发依赖只剩 1 个(@deepseek-ai/schemastery);allowBuilds 已显式声明 → 不执行任何 postinstall
 pnpm run vendor:check    # 可选:查看内置 VS Code 树版本 vs code-server 最新版
-pnpm run vendor:vscode                            # ① 生成 vendor/vscode(精简 VS Code 树,≈169MB)
+pnpm run vendor:vscode                            # ① 生成 vendor/vscode(精简 VS Code 树,≈170MB)
 pnpm run repack:build -- --target win32-arm64,win32-x64 --pack   # ② 统一脚本产出全部子包(见下表)
 pnpm run publish:repacks                         # ③ 发布全部 @jinsiyu/* 子包(默认 dist-tag = next)
 pnpm pack                                        # ④ → dsh-code-server-app-<version>.tgz
@@ -535,12 +535,12 @@ pnpm run promote -- <version>
 | 目标 | 命令 |
 |---|---|
 | **打最新版(上游 code-server 发行版)** | `pnpm run vendor:latest`(= `--force`):从 registry 取 `code-server@latest` 的树到 `vendor/vscode`;之后**必须**重跑 `repack:build` 并重发全部子包 |
-| **指定版本** | `pnpm run vendor:vscode -- --version 4.150.0` |
+| **指定版本** | `pnpm run vendor:vscode -- --version 4.151.0` |
 | **从已装好的树快照** | `pnpm run vendor:vscode -- --from <code-server 目录>`(秒级) |
 | **开发期让树可直接跑** | `pnpm run vendor:vscode -- --dev-links`(额外把 `lib/vscode/node_modules` 用 junction 补上) |
 | **完整重打子包** | `pnpm run repack:build -- --target win32-arm64,win32-x64 --pack`(不给 `--from` 会自动解包内部依赖 + 编译,耗时 —— 上游 4.146.0 起树里带的是 `pnpm-lock.yaml`,生成器按锁装;更早的树带 `npm-shrinkwrap.json`,走原来的 npm 分支)。`--target` 只决定**本次在这台机器上构建哪些目标**(原生包要现编,所以 Linux 目标在 Linux 机器或 `repacks.yml` 的 Linux 腿上构建);产品覆盖哪些目标、每模块在哪些目标上有子包,由 `scripts/repack-platforms.json` 决定 |
 | **只重打树包 + 依赖表** | `node scripts/vendor-repacks.mjs --reuse --target win32-arm64,win32-x64 --pack`(复用 `repack/build` 里已有的原生包,不重新分析源树;顺带重写 `lib/vendored.json` 与插件依赖表) |
-| **只重算依赖表(不建树/不打包)** | `node scripts/vendor-repacks.mjs --tables-only`(本机工具链编不出原生包时用:只重写 `lib/vendored.json` 与插件依赖表,树包与硬闸门交给 `repacks.yml` 的各目标腿)。4.146.0 / 4.150.0 两轮都是靠它先在 Windows 上算好表提交的 |
+| **只重算依赖表(不建树/不打包)** | `node scripts/vendor-repacks.mjs --tables-only`(本机工具链编不出原生包时用:只重写 `lib/vendored.json` 与插件依赖表,树包与硬闸门交给 `repacks.yml` 的各目标腿)。4.146.0 / 4.150.0 / 4.151.0 三轮都是靠它先在 Windows 上算好表提交的 |
 | **发布子包** | 推荐用 CI:`.github/workflows/repacks.yml`(Actions → repacks → Run workflow,勾 `publish`);本地等价命令 `pnpm run publish:repacks`(`--dry-run` 预览;`--only <子串>` 过滤;`--otp <code>` / `--limit N` 应对 2FA;默认跳过已存在的版本,可反复重跑) |
 | **发布插件本体** | `pnpm run publish:plugin`(发布**已验证过的那份 tarball**,不会重新打包;默认 dist-tag = `next`) |
 | **推进 latest** | `pnpm run promote -- <version>`(用户重启确认无误后;`--dry-run` 先看当前标签) |
@@ -563,7 +563,7 @@ pnpm run watch:upstream                    # 同上,但会先过 pnpm 的依赖�
 node scripts/watch-upstream.mjs --json     # 机器可读(DSH 会话内提醒解析这一份);人类输出转 stderr
 node scripts/watch-upstream.mjs --no-notify # 只报告、不发通知(回归 / 无人值守)
 node scripts/watch-upstream.mjs --fixture f.json # 用本地 JSON 当 registry 应答(离线)
-node scripts/watch-upstream.mjs --local 4.150.0  # 覆盖本地基线试算(不读 vendor/)
+node scripts/watch-upstream.mjs --local 4.151.0  # 覆盖本地基线试算(不读 vendor/)
 node scripts/test-upstream-watch.mjs       # 回归(离线、不发通知)
 ```
 
@@ -871,7 +871,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
   **原始名字**由 `lib/native.js` 运行时补 junction 还原(见下「运行时布局自愈」);
 - 因此依赖图里**没有任何带 pre/install/postinstall 或 binding.gyp 的包** →
   不需要 profile 的 `allowBuilds`、不执行任何构建、**使用者机器不需要 C++ 工具链**;
-- **升级插件不再重下树**:树包版本按上游 code-server 版本缓存,pnpm 直接复用(约 59MB,解包 ≈169MB)。
+- **升级插件不再重下树**:树包版本按上游 code-server 版本缓存,pnpm 直接复用(约 59MB,解包 ≈170MB)。
 
 ### 安装机制(为什么这样设计)
 
@@ -923,8 +923,8 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app\dsh-code-
   并用 `NODE_PATH` 兜底 CJS。
 
 > **体积提示**(本机 win32-arm64 一次安装,56 个包逐个查 registry 实测):插件 tarball 约 **362KB**;
-> `@jinsiyu/dshcs-vscode-server` 约 **59MB**(解包 ≈169MB);8 个平台专属子包合计 42.5MB(解包 174.2MB),
-> 4 个平台无关子包 7.5MB(解包 27.1MB)。全部安装下载约 **149MB**、解包约 **520MB**。
+> `@jinsiyu/dshcs-vscode-server` 约 **59MB**(解包 ≈170MB);8 个平台专属子包合计 42.5MB(解包 174.2MB),
+> 4 个平台无关子包 7.5MB(解包 27.1MB)。全部安装下载约 **150MB**、解包约 **523MB**。
 > `vendor/` 与 `repack/` 都不入 git(见 `.gitignore`)。
 
 > **从 ≤ 0.1.43 升级**:树包那时是 `@jinsiyu/dshcs-code-server`(全量 code-server,含 `out/node` 与
@@ -1067,7 +1067,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
 ### 升级 VS Code 树(上游 = code-server 发行版)
 
 - **打包期决定版本**:`pnpm run vendor:latest`(= `--force`)取 npm **最新版 code-server** 的树并重建 `vendor/vscode`;
-  也可 `pnpm run vendor:vscode -- --version 4.150.0` 或设 `DSHCS_CODE_SERVER_VERSION`。
+  也可 `pnpm run vendor:vscode -- --version 4.151.0` 或设 `DSHCS_CODE_SERVER_VERSION`。
   已有 `vendor/vscode` 时,不带 `--force`/`--version` 不会升级(日常 `pnpm pack` 是 no-op)。
   **源树优先级(0.2.13 修正)**:显式 `--from` 用给定树;显式 `--force`/`--version` **一定走 registry**
   —— 修正前它们会被"本机已有源树"抢走(`defaultSourceTree()` 先命中 `vendor/code-server` 或 profile 里的旧树),
@@ -1097,6 +1097,10 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
   ⇒ isolated 下一个包都收不到(实测首次 `--tables-only` 直接 `TypeError` 崩在 `analyze()`)。
   `normalizePnpmRoot()` 因此强制回 `nodeLinker: hoisted`:锁仍然逐包钉住版本,只改布局,
   分析与产物的版本口径不变。
+- **上游 4.151.0**:lib/vscode 直接依赖 50 → 50 没有增删;重打包模块只有 `@vscode/proxy-agent` 换号
+  (`^0.46.0` → `^0.47.0`,pnpm 锁 0.47.0)⇒ 钉 0.47.0 重发子包。四个纯 JS 直装 pin 跟锁换号:
+  `@vscode/diff` 0.0.2-175 → 0.0.2-176、`tar` 7.5.22 → 7.5.24、`ws` 8.21.0 → 8.23.1、`zod` 4.4.3 → 4.6.7;
+  `@microsoft/copilot-sdk` 2.0.10-unstable… → 2.0.12-unstable…(仍整树 EXCLUDE,占位包版本从树清单现读)。
 - **上游把某个模块从依赖图里去掉时**:在 `scripts/repack-platforms.json` 的 **`dropped`** 里声明它 ——
   **不能只从 `modules` 里删**:生成器的「跨平台保留」会把「本次分析看不到的条目」从旧表原样复活
   (2026-09-30 丢 `koffi` 时实测)。`dropped` 两处都认(分析 + 保留分支),重跑一次即从
@@ -1108,7 +1112,7 @@ dsh plugin --profile web add C:\Users\User\Desktop\dsh-code-server-app
 - `productPath`(`<quality>-<commit>`,客户端 WS 路径的组成)**从 `lib/vscode/product.json` 现算**,
   升级树后无需改代码 —— 但也意味着切版本后必须重启 dsh web(路由在激活期注册)。
 - **不再有运行期自动升级**:不会在启动时联网取 latest;版本完全由内置产物决定。
-- 本机当前内置:`code-server@4.150.0` 的树(VS Code 1.150.0,`productPath=stable-1728082c…`)。
+- 本机当前内置:`code-server@4.151.0` 的树(VS Code 1.151.0,`productPath=stable-65ea9ef6…`)。
 
 ### 树与安装位的解析路径
 

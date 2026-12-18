@@ -74,6 +74,12 @@
     "    ssh2 与它唯一的传递原生依赖 cpu-features 一起进 dropped;proxy-agent 0.46.0 / windows-registry 1.3.0 不变。",
     "    树包本身体积反而从 216,480,040 B 降到 177,143,690 B(少 39MB)—— 是 VS Code 自己打包方式的变化,",
     "    与重打包集无关。extensions 根依赖仍是 typescript 一个。",
+    "  · code-server 4.151.0 那轮(2026-12-18):上游 12-17 发 4.151.0(VS Code 1.151.0,gitHead 65ea9ef6…)。",
+    "    lib/vscode 直接依赖 50 → 50,没有增删;唯一换号的重打包模块是 @vscode/proxy-agent(^0.46.0 → ^0.47.0,",
+    "    pnpm 锁锁定 0.47.0)⇒ 本轮只把它重钉到 0.47.0 并重发;其余 11 个模块版本全部不变。纯 JS 直装依赖跟锁",
+    "    换号四个:@vscode/diff 0.0.2-175 → 0.0.2-176、tar 7.5.22 → 7.5.24、ws 8.21.0 → 8.23.1、zod 4.4.3 → 4.6.7;",
+    "    @microsoft/copilot-sdk 2.0.10-unstable… → 2.0.12-unstable…(仍整树 EXCLUDE,占位包版本从树清单现读)。",
+    "    重打包集 12 个 / 直装集 38 项不变;树包实测 tgz 60,546.7KB、解包 170.2MB。",
     "  不再需要的模块用下面的 dropped(不是从 modules 里悄悄删掉 —— 删掉只会让「跨平台保留」把它从旧表复活)。"
   ],
   "targets": [

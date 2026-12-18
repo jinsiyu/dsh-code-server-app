@@ -24,11 +24,11 @@ importers:
         specifier: 2.0.0
         version: 2.0.0
       '@jinsiyu/dshcs-vscode-proxy-agent':
-        specifier: 0.46.0
-        version: 0.46.0
+        specifier: 0.47.0
+        version: 0.47.0
       '@jinsiyu/dshcs-vscode-server':
-        specifier: 4.150.0
-        version: 4.150.0
+        specifier: 4.151.0
+        version: 4.151.0
       '@microsoft/1ds-core-js':
         specifier: 3.2.13
         version: 3.2.13(tslib@2.8.1)
@@ -36,8 +36,8 @@ importers:
         specifier: 3.2.13
         version: 3.2.13(tslib@2.8.1)
       '@vscode/diff':
-        specifier: 0.0.2-175
-        version: 0.0.2-175
+        specifier: 0.0.2-176
+        version: 0.0.2-176
       '@vscode/iconv-lite-umd':
         specifier: 0.7.1
         version: 0.7.1
@@ -120,8 +120,8 @@ importers:
         specifier: 7.1.0
         version: 7.1.0
       tar:
-        specifier: 7.5.22
-        version: 7.5.22
+        specifier: 7.5.24
+        version: 7.5.24
       tas-client:
         specifier: 0.4.6
         version: 0.4.6
@@ -141,8 +141,8 @@ importers:
         specifier: 9.4.1
         version: 9.4.1
       ws:
-        specifier: 8.21.0
-        version: 8.21.0
+        specifier: 8.23.1
+        version: 8.23.1
       yauzl:
         specifier: 3.3.1
         version: 3.3.1
@@ -150,8 +150,8 @@ importers:
         specifier: 2.4.3
         version: 2.4.3
       zod:
-        specifier: 4.4.3
-        version: 4.4.3
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@deepseek-ai/schemastery':
         specifier: 3.18.2
@@ -336,12 +336,12 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@jinsiyu/dshcs-vscode-proxy-agent@0.46.0':
-    resolution: {integrity: sha512-vjLw2Uz2W3K6qVT6BNg5L+5HeQvC+aif5gxBToI7pWXSOkOMkeI53xBKK6DrtkeaGHsWAaaKUdVQse1zdXDt4Q==}
+  '@jinsiyu/dshcs-vscode-proxy-agent@0.47.0':
+    resolution: {integrity: sha512-b02hDKMExAo6UrNFcUldgYZCDxMu4xlwIUQMqOgwUPIC8WfcLZn67s+j+NkoCeMsgnL40n+aBcDNmxQfzpFPYg==}
     engines: {node: '>=22.15.0'}
 
-  '@jinsiyu/dshcs-vscode-server@4.150.0':
-    resolution: {integrity: sha512-scCjXf/EQoNM3vKdW4PwfBRFE/c1kCdYIVi6NMwkNQfKy87dKJET5GNB2sW4RrkgR8cOoq8JwJSMzaks0LSM2g==}
+  '@jinsiyu/dshcs-vscode-server@4.151.0':
+    resolution: {integrity: sha512-czdzrJoMyA1plaF5bAQo/NIZ/U/Iwv6ss/W0S4XLaqLEDrI4ivF1HFNcShICzW9f59KGOxNZ1SbfYxmjM69jfw==}
 
   '@jinsiyu/dshcs-vscode-spdlog-linux-arm64@0.15.8':
     resolution: {integrity: sha512-UE5kMgw5l7tDYHVPjg6RuQ13wnhT4Md5PdJPYYNMaH8sjNoGUEAThybg+KwHILGK6KpQRfZ/Fu5kqcG11/EC0g==}
@@ -524,8 +524,8 @@ packages:
     resolution: {integrity: sha512-VyMVKRrpHTT8PnotUeV8L/mDaMwD5DaAKCFLP73zAqAtvF0FCqky+Ki7BYbFCYQmqFyTe9316Ed5zS70QUR9eg==}
     engines: {node: '>= 10'}
 
-  '@vscode/diff@0.0.2-175':
-    resolution: {integrity: sha512-+xoGa66rvn6WQ3VHkOyvBx4g3ltdW0h/mkYvsLVOAIHdozO7BGO6+hvlOIBSC8uBAB6yBPkqvn0IlLcaxhzUFg==}
+  '@vscode/diff@0.0.2-176':
+    resolution: {integrity: sha512-3XqtfKAesjjXJcAzMO50yuyIlL0jc8UZPCsX/2zhS6HjfCvT39NoODUHKnSMcmXiU2wIDWxMdf9/ANj9P76oIA==}
 
   '@vscode/iconv-lite-umd@0.7.1':
     resolution: {integrity: sha512-tK6k0DXFHW7q5+GGuGZO+phpAqpxO4WXl+BLc/8/uOk3RsM2ssAL3CQUQDb1TGfwltjsauhN6S4ghYZzs4sPFw==}
@@ -739,8 +739,8 @@ packages:
     resolution: {integrity: sha512-e0VyvkVTwVYViNovRkZ9aodhxVlyoMn7eJhVUPxZ+eK9P/7CBkxvvsBOHqFPEH416726W8tLXXXjKwqgTErrCQ==}
     engines: {node: '>= 10.0.0', npm: '>= 3.0.0'}
 
-  tar@7.5.22:
-    resolution: {integrity: sha512-MFO/QzvtAOmJbkhOaCTvbGcFN9L9b+JunIsDwaKljSOdcLMea3NJ1k9Usz/rjdfSXTq4dfzfeS7W4p4YOAAHeA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
   tas-client@0.4.6:
@@ -777,8 +777,8 @@ packages:
   vscode-textmate@9.4.1:
     resolution: {integrity: sha512-E783VjU3LhOf9CPCZno+lL/zLtLJzFCBaCXobHiOW1Z6PdWeW0RQy3StXtuEUWyklSbXj2e623EOe7utDmQGOg==}
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -803,8 +803,8 @@ packages:
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
-  zod@4.4.3:
-    resolution: {integrity: sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ==}
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -916,7 +916,7 @@ snapshots:
   '@jinsiyu/dshcs-vscode-native-watchdog-win32-x64@1.4.6':
     optional: true
 
-  '@jinsiyu/dshcs-vscode-proxy-agent@0.46.0':
+  '@jinsiyu/dshcs-vscode-proxy-agent@0.47.0':
     dependencies:
       '@tootallnate/once': 3.0.1
       agent-base: 7.1.4
@@ -930,7 +930,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@jinsiyu/dshcs-vscode-server@4.150.0': {}
+  '@jinsiyu/dshcs-vscode-server@4.151.0': {}
 
   '@jinsiyu/dshcs-vscode-spdlog-linux-arm64@0.15.8':
     dependencies:
@@ -963,25 +963,25 @@ snapshots:
   '@jinsiyu/dshcs-vscode-sqlite3-linux-arm64@5.1.12-vscode':
     dependencies:
       node-addon-api: 8.9.2
-      tar: 7.5.22
+      tar: 7.5.24
     optional: true
 
   '@jinsiyu/dshcs-vscode-sqlite3-linux-x64@5.1.12-vscode':
     dependencies:
       node-addon-api: 8.9.2
-      tar: 7.5.22
+      tar: 7.5.24
     optional: true
 
   '@jinsiyu/dshcs-vscode-sqlite3-win32-arm64@5.1.12-vscode':
     dependencies:
       node-addon-api: 8.9.2
-      tar: 7.5.22
+      tar: 7.5.24
     optional: true
 
   '@jinsiyu/dshcs-vscode-sqlite3-win32-x64@5.1.12-vscode':
     dependencies:
       node-addon-api: 8.9.2
-      tar: 7.5.22
+      tar: 7.5.24
     optional: true
 
   '@jinsiyu/dshcs-vscode-windows-ca-certs-win32-arm64@0.3.4':
@@ -1081,7 +1081,7 @@ snapshots:
 
   '@tootallnate/once@3.0.1': {}
 
-  '@vscode/diff@0.0.2-175': {}
+  '@vscode/diff@0.0.2-176': {}
 
   '@vscode/iconv-lite-umd@0.7.1': {}
 
@@ -1253,7 +1253,7 @@ snapshots:
       ip-address: 10.7.0
       smart-buffer: 4.2.0
 
-  tar@7.5.22:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
@@ -1279,7 +1279,7 @@ snapshots:
 
   vscode-textmate@9.4.1: {}
 
-  ws@8.21.0: {}
+  ws@8.23.1: {}
 
   yallist@5.0.0: {}
 
@@ -1294,4 +1294,4 @@ snapshots:
 
   zod@3.25.76: {}
 
-  zod@4.4.3: {}
+  zod@4.6.7: {}
