@@ -27,6 +27,7 @@
     "已经钉过版本的模块(每次上钉都记一行,免得下一个人看不出这个号为什么和上游不一样):",
     "  · @vscode/proxy-agent → 0.45.0(code-server 4.140.0 那轮:上游范围允许 0.44.0 漂到 0.45.0);",
     "  · @vscode/proxy-agent → 0.46.0(code-server 4.146.0 那轮:树清单从 ^0.45.0 抬到 ^0.46.0,pnpm 锁里锁定 0.46.0)。",
+    "  · @vscode/proxy-agent → 0.47.0(code-server 4.151.0 那轮:树清单从 ^0.46.0 抬到 ^0.47.0,pnpm 锁里锁定 0.47.0)。",
     "  · @vscode/windows-registry → 1.3.0(code-server 4.141.0 那轮:树清单从 ^1.2.0 抬到 ^1.3.0)。",
     "    1.3.0 是 GetStringRegKey 的实现修复 —— 校验 dwType 必须是 REG_SZ/REG_EXPAND_SZ,并用",
     "    strnlen(szBuffer, dwBufferSize) 夹住长度;1.2.0 直接 `result = szBuffer`,缓冲区不按 NUL",
@@ -144,7 +145,7 @@
 
     "@parcel/watcher": { "platform": false },
     "@vscode/fs-copyfile": { "platform": false },
-    "@vscode/proxy-agent": { "platform": false, "version": "0.46.0" },
+    "@vscode/proxy-agent": { "platform": false, "version": "0.47.0" },
     "node-pty": { "platform": false, "version": "1.2.0-beta.19" }
   }
 }

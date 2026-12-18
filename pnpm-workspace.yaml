@@ -31,8 +31,8 @@ minimumReleaseAgeExclude:
   - '@jinsiyu/dshcs-vscode-spdlog-linux-x64@0.15.8'
   - '@jinsiyu/dshcs-vscode-sqlite3-linux-arm64@5.1.12-vscode'
   - '@jinsiyu/dshcs-vscode-sqlite3-linux-x64@5.1.12-vscode'
-  - '@jinsiyu/dshcs-vscode-server@4.139.1 || 4.140.0 || 4.141.0 || 4.143.1 || 4.144.0 || 4.145.2 || 4.146.0 || 4.150.0'
-  - '@jinsiyu/dshcs-vscode-proxy-agent@0.45.0 || 0.46.0'
+  - '@jinsiyu/dshcs-vscode-server@4.139.1 || 4.140.0 || 4.141.0 || 4.143.1 || 4.144.0 || 4.145.2 || 4.146.0 || 4.150.0 || 4.151.0'
+  - '@jinsiyu/dshcs-vscode-proxy-agent@0.45.0 || 0.46.0 || 0.47.0'
   # code-server 4.144.0 那轮(2026-10-31):重打包模块里 node-pty 跟上游抬到 beta.18,
   # 新版本同样是我们首发,冷却期内解析不到 ⇒ 照约定进排除表。
   - '@jinsiyu/dshcs-node-pty@1.2.0-beta.18'
@@ -55,3 +55,5 @@ minimumReleaseAgeExclude:
   # 1.2.0-beta.18 → beta.19(树清单 ^1.2.0-beta.18 → ^1.2.0-beta.19),所以第 34 行追加了 4.150.0、
   # 上面补了一行 dshcs-node-pty@1.2.0-beta.19。另:上游在这轮把 ssh2 依赖删掉了(整棵 out/ 零引用),
   # ssh2 与 cpu-features 两个子包因此退出重打包集(见 repack-platforms.json 的 dropped)。
+  # code-server 4.151.0 那轮(2026-12-18):树包 4.151.0 首发;重打包模块只有一个换号 —— @vscode/proxy-agent
+  # 0.46.0 → 0.47.0(树清单 ^0.46.0 → ^0.47.0),所以第 34、35 行分别追加了 4.151.0 与 0.47.0。
