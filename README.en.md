@@ -261,6 +261,15 @@ only the editor knows, and lets editor gestures drive the current session.
   **DSH main UI cannot show that message yet**: it sits in the host-side pending queue (`next-turn`) and the main
   client does not render pending queues (it joins the chat flow only once it becomes its own turn). The message is
   not lost.
+- **Questions go only to the user's main session, never to a subagent (0.3.80)**: a DSH 0.4 subagent session
+  (`SessionHeader.origin === 'subagent'`) is a delegated sub-loop the main UI does not let you type into. It is
+  listed by `agents.list()` next to the main session, and the old "last running" pick could push an editor question
+  into a running child (observed 2026-12-27: the question landed in a verifier subagent's log), after which the
+  subscription was rejected with "subagent Sessions require their durable parent address". Target selection now
+  skips subagent sessions (NO_AGENT when only subagents are alive, never a misdelivery); the subscription layer
+  also follows DSH's `SessionAddress` contract and builds the durable parent address from
+  `SessionHeader.parentSession`, `{kind: 'subagent', parentSessionId, childSessionId, mode: 'unknown'}` (ordinary
+  sessions / side / rewind still use `{kind: 'session', sessionId}`).
 - **Injected context is collapsed**: the location line plus the selection code block the bridge adds to the
   message are split out into a collapsed Context row (click it to see the code), while the bubble keeps only the
   user's own words — the same treatment the DSH UI gives injected context.

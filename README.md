@@ -248,8 +248,17 @@ DSH 用**资源地址**命名文件,`openFile` 只负责把地址交给右侧栏
   面板状态行会**说清用的是哪种**(「已插入当前轮…」/「已排入下一轮…」)—— 因为 `queue` 期间
   **DSH 主界面看不到这条消息**:它进的是宿主侧待发队列(`next-turn`),而主界面客户端不渲染待发队列
   (只有它成为自己那一轮时才进聊天流)。这不是消息丢了。
+- **提问只投给用户的主会话,绝不投给 subagent(0.3.80)**:DSH 0.4 的 subagent 会话
+   (`SessionHeader.origin === 'subagent'`)是委派出来的子循环,主界面不允许用户往里输入;但
+   `agents.list()` 把它和主会话列在一起,旧逻辑「取 running 的最后一个」会在主会话派了 subagent 时
+   把编辑器提问塞进那个正在跑的子代理(2026-12-27 实测:问题进了 verifier subagent 的日志),
+   随后订阅又被 DSH 以「subagent Sessions require their durable parent address」拒绝。现在选目标时
+   跳过 subagent 会话(只剩 subagent ⇒ 回 NO_AGENT,不误投);订阅层也按 DSH 的 `SessionAddress`
+   契约,从 `SessionHeader.parentSession` 给 subagent 会话拼 durable parent 地址
+   `{kind:'subagent', parentSessionId, childSessionId, mode:'unknown'}`(普通会话 / side / rewind
+   仍用 `{kind:'session', sessionId}`)。
 - **注入的上下文是折叠的**:桥拼进消息的位置行 + 选区代码块会被拆出来,显示成一行默认收起的
-  「上下文」(点开才看得到那段代码),气泡里只留你的原话 —— 与 DSH 界面处理注入上下文的方式一致。
+   「上下文」(点开才看得到那段代码),气泡里只留你的原话 —— 与 DSH 界面处理注入上下文的方式一致。
 - **正文就是 DSH 的渲染结果**:正文交给 DSH 官方的 markdown 渲染器
   (`@deepseek-ai/dsh-client-ui-primitives` 的 `MarkdownText`)—— 同一套 micromark/mdast 管线、
   同一个增量流式解析器、同一个 shiki 高亮(走 DSH 自己的懒加载语法集)、KaTeX 公式、

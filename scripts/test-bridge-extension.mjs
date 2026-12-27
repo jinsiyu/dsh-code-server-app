@@ -729,6 +729,48 @@ await test('投递:没有可用会话时返回 NO_AGENT 而不是抛异常', asy
   assert.ok(typeof result.error === 'string' && result.error !== '', '必须给出可读原因');
 });
 
+await test('投递:跳过 subagent 会话,只选用户自己的主会话(0.3.80)', async () => {
+  const { pickAgent, isSubagentAgent } = await import('../lib/bridge-session.mjs');
+  const sub = { id: 'sub', status: 'running', session: { id: 'sub', header: { origin: 'subagent', parentSession: 'main' } } };
+  const idleMain = { id: 'main', status: 'idle', session: { id: 'main', header: { id: 'main' } } };
+  const runningMain = { id: 'main2', status: 'running', session: { id: 'main2', header: {} } };
+  assert.equal(isSubagentAgent(sub), true);
+  assert.equal(isSubagentAgent(idleMain), false);
+  assert.equal(isSubagentAgent(undefined), false);
+  assert.equal(pickAgent({ get: () => ({ list: () => [idleMain, sub] }) }), idleMain,
+    'subagent 正在跑也不能被选中(现场:agents.list() 最后一个 running 的是 subagent)');
+  assert.equal(pickAgent({ get: () => ({ list: () => [idleMain, runningMain, sub] }) }), runningMain,
+    '普通会话里仍优先 running');
+  assert.equal(pickAgent({ get: () => ({ list: () => [sub] }) }), null, '只有 subagent ⇒ 没有可投递目标');
+  assert.equal(pickAgent({ get: () => ({ list: () => [idleMain, sub], currentInitiator: () => sub }) }), idleMain,
+    'currentInitiator 指向 subagent 时也不能把问题投给子代理');
+  assert.equal(pickAgent({ get: () => ({ list: () => [idleMain], currentInitiator: () => idleMain }) }), idleMain);
+  // 不能只看 parentSession(普通 fork 也可能带),只认 DSH 文档化的 origin === 'subagent'
+  const fork = { id: 'fork', status: 'idle', session: { id: 'fork', header: { parentSession: 'main' } } };
+  assert.equal(isSubagentAgent(fork), false, '带 parentSession 的普通 fork 仍是普通会话');
+  assert.equal(pickAgent({ get: () => ({ list: () => [fork] }) }), fork);
+});
+
+await test('投递:只有 subagent 时不会把消息塞进子代理(0.3.80)', async () => {
+  const { deliverEditorPrompt } = await import('../lib/bridge-session.mjs');
+  let calls = 0;
+  const sub = {
+    id: 'sub', status: 'running',
+    session: { id: 'sub', header: { origin: 'subagent', parentSession: 'main' } },
+    followup() { calls += 1; },
+    steer() { calls += 1; },
+  };
+  const stubCtx = { get: (name) => (name === 'agents' ? { list: () => [sub], currentInitiator: () => undefined } : undefined) };
+  const result = await deliverEditorPrompt(stubCtx, { text: '这是什么', file: null, lineStart: null, lineEnd: null, selection: null, languageId: null });
+  if (result.code === 'NO_LLM') {
+    console.log('     (本机没有 @deepseek-ai/dsh-llm,跳过投递断言)');
+    return;
+  }
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'NO_AGENT');
+  assert.equal(calls, 0, 'subagent 的 followup / steer 一次都不能调');
+});
+
 await test('投递:选中的 agent 收到 followup 消息', async () => {
   const { deliverEditorPrompt } = await import('../lib/bridge-session.mjs');
   const sent = [];

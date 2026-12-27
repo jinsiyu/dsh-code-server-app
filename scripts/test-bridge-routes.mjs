@@ -612,6 +612,56 @@ await test('会话流注册表:watch 幂等、超出上限丢最旧、abort 真�
   assert.equal(aborted.every((signal) => signal.aborted), true, 'dispose 必须 abort 全部订阅');
 });
 
+await test('会话流:subagent 会话按 durable parent 地址 follow(0.3.80)', async () => {
+  // 现场(DSH 0.4.0-rc.1):subagent 会话跟普通会话一样传 {kind:'session'} 会被 validateAddress
+  // 直接拒绝(「subagent Sessions require their durable parent address」)。subagent 要用
+  // {kind:'subagent', parentSessionId, childSessionId, mode:'unknown'},parent 从 SessionHeader 来。
+  const thread = await import('../lib/bridge-thread.mjs');
+  const child = { session: { header: { origin: 'subagent', parentSession: 'parent-1' } } };
+  assert.deepEqual(thread.sessionAddressOf(child, 'child-1'),
+    { kind: 'subagent', parentSessionId: 'parent-1', childSessionId: 'child-1', mode: 'unknown' });
+  assert.deepEqual(thread.sessionAddressOf({ session: { header: { parentSession: 'p' } } }, 'fork-1'),
+    { kind: 'session', sessionId: 'fork-1' }, '带 parentSession 的 fork 仍用普通地址');
+  assert.deepEqual(thread.sessionAddressOf(undefined, 's1'), { kind: 'session', sessionId: 's1' });
+  assert.deepEqual(thread.sessionAddressOf({ session: { header: { origin: 'subagent' } } }, 'orphan'),
+    { kind: 'session', sessionId: 'orphan' }, '没有 parentSession 时不造坏地址');
+
+  const requests = [];
+  const service = {
+    follow(request, signal) {
+      requests.push(request);
+      return (async function* () {
+        await new Promise((resolve) => {
+          if (signal.aborted) resolve();
+          else signal.addEventListener('abort', resolve, { once: true });
+        });
+      })();
+    },
+  };
+  let resolverCalls = 0;
+  const registry = thread.createThreadRegistry({
+    resolveController: () => service,
+    resolveAddress: (id) => {
+      resolverCalls += 1;
+      if (id === 'child-1') return thread.sessionAddressOf(child, id);
+      if (id === 'boom') throw new Error('resolver boom');
+      return thread.sessionAddressOf(undefined, id);
+    },
+    log: () => {},
+  });
+  registry.watch('child-1');
+  registry.watch('ordinary');
+  registry.watch('boom');
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(resolverCalls, 3);
+  assert.deepEqual(requests.map((r) => r.address), [
+    { kind: 'subagent', parentSessionId: 'parent-1', childSessionId: 'child-1', mode: 'unknown' },
+    { kind: 'session', sessionId: 'ordinary' },
+    { kind: 'session', sessionId: 'boom' },
+  ], 'follow 必须收到按会话头推导出的地址;解析抛错回退普通地址');
+  registry.dispose();
+});
+
 await test('授权拦截:面板先答则返回该 outcome;没人答 / 面板没开则交给官方链路(next)', async () => {
   // 见 lib/bridge-approval.mjs:从编辑器提问后,工作区外写入 / 命令执行的授权先在面板问一句,
   // 窗口内没人答 → next()(官方 GUI 照旧弹卡);缺答案者 fail closed 的语义完全不变。
